@@ -70,6 +70,11 @@
     min-width: 0;
   }
 
+  /* Core enlarges every house icon in the header, including category badges. */
+  .badge-category .d-icon-house {
+    font-size: inherit;
+  }
+
   .before-header-panel-outlet {
     order: 3;
     flex: 0 1 auto;
