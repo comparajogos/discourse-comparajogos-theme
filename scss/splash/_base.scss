@@ -18,6 +18,13 @@ html body #d-splash ~ #cj-splash {
   display: none !important;
 }
 
+/* Keep the inline shimmer visible if the header arrives in a later chunk. */
+@media (scripting: enabled) {
+  #d-splash:not(:has(~ #cj-splash)) {
+    display: grid !important;
+  }
+}
+
 /* Core hides the scrollbar while its splash is up, and `scrollbar-gutter:
  * stable` only reserves the gutter on a scrollable box — so the layout viewport
  * was 7.5px wider during the splash than after it. The track is inert here. */
