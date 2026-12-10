@@ -191,6 +191,22 @@
 
 .d-header .floating-search-input .search-banner-inner.wrap {
   @include cj-search-field;
+
+  /* Ask AI hides the advanced-search button and resets the input padding.
+   * Reserve the same leading space with a decorative, click-through glyph. */
+
+  .search-menu:not(:has(> .search-icon))
+    .search-input-wrapper.--with-ask-ai
+    .search-input::before {
+    content: "";
+    flex: 0 0 1rem;
+    height: 1rem;
+    margin-inline: var(--space-3) 0.25rem;
+    background: var(--header_primary);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M232.49,215.51,185,168a92.12,92.12,0,1,0-17,17l47.53,47.54a12,12,0,0,0,17-17ZM44,112a68,68,0,1,1,68,68A68.07,68.07,0,0,1,44,112Z'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+    pointer-events: none;
+  }
 }
 
 .d-header .cj-header-search {
