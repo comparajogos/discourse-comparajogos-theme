@@ -1,4 +1,7 @@
 pt_BR:
+  help_index:
+    tab: "Índice"
+    title: "Guias do Compara Jogos"
   topic_actions:
     review: "Avaliar"
     submit_review: "Enviar avaliação"
