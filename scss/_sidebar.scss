@@ -169,6 +169,14 @@
 .sidebar-wrapper .sidebar-sections.discourse-docs-sidebar-panel {
   --d-sidebar-row-horizontal-padding: var(--space-2);
 
+  .sidebar-section-header-collapsable {
+    padding-inline-start: 0;
+  }
+
+  .sidebar-section-header-caret {
+    inline-size: auto;
+  }
+
   .sidebar-section-header-wrapper:has(.sidebar-section-header-caret)
     + .sidebar-section-content {
     --docs-sidebar-heading-offset: 0px;
