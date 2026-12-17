@@ -49,7 +49,8 @@
     box-shadow: none;
   }
 
-  .topic-list {
+  // Documentation retains native columns, so its rows must keep table layout.
+  .topic-list:where(.--cj-feed) {
     background: transparent;
     border: 0;
 
@@ -138,7 +139,7 @@
    * with the heading above it. */
 
   @include viewport.until(md) {
-    .topic-list {
+    .topic-list:where(.--cj-feed) {
       width: calc(100% + var(--d-wrap-padding-x) * 2);
       margin-inline: calc(var(--d-wrap-padding-x) * -1);
 
