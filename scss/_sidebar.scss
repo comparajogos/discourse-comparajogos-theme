@@ -166,6 +166,19 @@
   --d-sidebar-row-horizontal-padding: var(--space-2);
 }
 
+.sidebar-wrapper .sidebar-sections.discourse-docs-sidebar-panel {
+  --d-sidebar-row-horizontal-padding: var(--space-2);
+
+  .sidebar-section-header-wrapper:has(.sidebar-section-header-caret)
+    + .sidebar-section-content {
+    --docs-sidebar-heading-offset: 0px;
+  }
+
+  .sidebar-section-nested {
+    padding-inline-start: 0;
+  }
+}
+
 .sidebar-wrapper .sidebar-sections {
   /* Chat and plugin sections arrive asynchronously. Reserve the nested scroll
    * track before they make this box overflow so every row keeps one width
