@@ -1,0 +1,203 @@
+.users-map-container.cj-vector-map .locations-map .leaflet-tile-pane {
+  filter: none !important;
+}
+
+.users-map-container .leaflet-gl-layer {
+  position: absolute;
+  inset: 0 auto auto 0;
+  overflow: hidden;
+}
+
+.users-map-container .locations-map {
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.users-map-container .locations-map .leaflet-container {
+  background: var(--secondary);
+}
+
+.users-map-container .locations-map .marker-cluster {
+  display: grid;
+  place-items: center;
+  background: transparent;
+}
+
+.users-map-container .locations-map .marker-cluster div {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  margin: 0;
+  background: #036b9f;
+  box-shadow:
+    0 0 0 3px #0ea5e93d,
+    0 0 0 6px #0ea5e91a;
+}
+
+.users-map-container .locations-map .marker-cluster-large div {
+  width: 34px;
+  height: 34px;
+}
+
+.users-map-container .locations-map .marker-cluster-small div {
+  width: 24px;
+  height: 24px;
+}
+
+.users-map-container .locations-map .marker-cluster div span {
+  color: white;
+  font:
+    600 11px/1 system-ui,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  text-box: trim-both cap alphabetic;
+}
+
+.users-map-container
+  .locations-map
+  .marker-cluster:is(:hover, :focus-visible)
+  div {
+  box-shadow:
+    0 0 0 3px #38bdf875,
+    0 0 0 7px #38bdf835;
+}
+
+.users-map-container .locations-map .map-search {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 12px;
+  padding: 8px;
+  background: var(--secondary);
+  border-radius: 12px;
+  box-shadow: 0 2px 10px #0002;
+  width: fit-content;
+  max-width: calc(100% - 32px);
+  box-sizing: border-box;
+  z-index: 500;
+  top: 0;
+  left: 0;
+  border: 1px solid var(--primary-low);
+  gap: 6px;
+}
+
+.users-map-container .map-search input[type="text"] {
+  margin: 0;
+  background: var(--primary-very-low);
+  border-radius: 7px;
+  opacity: 1;
+  color: var(--primary);
+  width: 190px;
+  padding: 7px 10px;
+  box-sizing: border-box;
+  height: 34px;
+  font-size: 14px;
+}
+
+.users-map-container .locations-map .leaflet-control-attribution {
+  font-size: 10px;
+  background: var(--secondary);
+  color: var(--primary);
+  margin: 0;
+  border: none !important;
+  box-shadow: none;
+  border-radius: 4px 0 0 0;
+  padding: 2px 6px;
+}
+
+.users-map-container .leaflet-control-attribution a {
+  color: var(--tertiary);
+}
+
+.users-map-container .locations-map .leaflet-control-zoom a {
+  background: var(--secondary);
+  color: var(--primary);
+  border-color: var(--primary-low);
+}
+
+.users-map-container.cj-vector-map .locations-map .map-attribution {
+  display: none;
+}
+
+.users-map-container .map-search .search-filter-type {
+  position: static;
+  align-items: center;
+  gap: 2px;
+}
+
+.users-map-container .map-search .search-filter-type span {
+  width: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 10px;
+  height: 34px;
+  margin: 0;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.users-map-container .map-search .search-filter-type span:has(input:checked) {
+  background: var(--tertiary-low);
+  color: var(--tertiary);
+}
+
+.users-map-container .map-search .search-filter-type span:focus-within {
+  outline: 2px solid var(--tertiary);
+}
+
+.users-map-container .map-search .search-filter-type span label {
+  cursor: pointer;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: inherit;
+}
+
+.users-map-container .map-search .search-filter-type span input {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  margin: 0;
+}
+
+@media (width <= 650px) {
+  .users-map-container .locations-map .map-search {
+    margin: 8px;
+    width: calc(100% - 16px);
+    max-width: none;
+    gap: 3px;
+    padding: 5px;
+    flex-wrap: nowrap;
+  }
+
+  .users-map-container .map-search input[type="text"] {
+    min-width: 0;
+    flex: 1;
+    font-size: 16px;
+  }
+
+  .users-map-container .map-search .search-filter-type span {
+    padding: 0 6px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .users-map-container .locations-map .marker-cluster div {
+    transition: box-shadow 160ms ease-out;
+  }
+
+  .users-map-container .locations-map .leaflet-tooltip {
+    animation: cj-marker-in 160ms ease-out 180ms backwards;
+  }
+
+  @keyframes cj-marker-in {
+    from {
+      opacity: 0;
+    }
+  }
+}

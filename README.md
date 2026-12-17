@@ -217,3 +217,27 @@ pagination. It requires the creator-channels plugin's server-side filter; group
 visibility rules still apply. The directory links to the existing channel creation
 workflow. Ordinary `/g` retains the full group directory, with navigation between
 both views. Channel pages link back to the channel directory.
+
+### Member map
+
+The member directory at `/f/locations/users_map` uses the Locations plugin for
+the user list, search, avatar links, coordinate handling and profile editing.
+The theme listens for the plugin's lazy Leaflet load. Only maps inside
+`.users-map-container` receive the shared style and more compact clusters.
+It keeps the original tile layer until the vector renderer loads. The catalog
+build serves `/vendor/forum-map-v1.js` from the same origin. Publish that file
+before enabling the theme. For a breaking renderer change, publish a new URL
+before changing the theme.
+
+The directory endpoint returns a reduced marker. Never write that marker back
+to a profile. The native preferences form reads the complete `geo_location`
+object, including its display address, country code, administrative fields,
+type and bounding box. On an unrelated API edit, omit the field. For a new
+selection send the complete geocoder result as the JSON string in
+`custom_fields.geo_location`. Only an explicit clear sends an empty string.
+The map location is public separately from the profile visibility setting.
+The home and trade cache additionally exclude hidden profiles.
+
+Verify both schemes, mobile, searches by name and username, clearing search,
+and navigation away and back. The directory should have one vector canvas
+after re-entry. Blocking the renderer should leave the native map usable.
