@@ -56,10 +56,10 @@ RSpec.describe "Channel banner and directory" do
         page.evaluate_script("document.documentElement.scrollWidth - window.innerWidth"),
       ).to be <= 1
     end
-    page.driver.with_playwright_page { |browser| browser.emulate_media(colorScheme: "dark") }
+    page.driver.emulate_media(colorScheme: "dark")
     visit("/t/#{publication.topic.slug}/#{publication.topic_id}")
     expect(page).to have_css(".cj-channel-banner__name", text: channel.full_name)
-    page.driver.with_playwright_page { |browser| browser.emulate_media(colorScheme: "light") }
+    page.driver.emulate_media(colorScheme: "light")
     visit("/g?is_channel=true")
     expect(page).to have_css(".cj-channel-directory h1", text: "Canais")
     expect(page).to have_css(".group-box", text: channel.full_name)

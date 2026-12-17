@@ -60,9 +60,7 @@ RSpec.describe "Compara Jogos theme follow-ups" do
       palette.update!(user_selectable: true)
       user.user_option.update!(color_scheme_id: palette.id, dark_scheme_id: palette.id)
       sign_in(user)
-      page.driver.with_playwright_page do |browser_page|
-        browser_page.emulate_media(colorScheme: scheme == "light" ? "dark" : "light")
-      end
+      page.driver.emulate_media(colorScheme: scheme == "light" ? "dark" : "light")
       visit("/latest")
       expect(page).to have_css("#main-outlet")
 
@@ -97,9 +95,7 @@ RSpec.describe "Compara Jogos theme follow-ups" do
         expect(styles["label"]).to eq("rgb(0, 0, 0)")
       end
     ensure
-      page.driver.with_playwright_page do |browser_page|
-        browser_page.emulate_media(colorScheme: "light")
-      end
+      page.driver.emulate_media(colorScheme: "light")
     end
   end
 end
