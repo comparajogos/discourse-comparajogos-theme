@@ -6,7 +6,7 @@ RSpec.describe "Compara notifications in the user menu" do
   let(:product_url) { "http://compara.localhost:#{Capybara.server_port}" }
 
   before do
-    skip "needs the discourse-compara-notifications plugin" if !Notification.types[:compara_activity]
+    skip "needs the discourse-comparajogos plugin" if !Notification.types[:compara_activity]
     theme = upload_theme
     theme.update_setting(:product_url, product_url)
     theme.save!
