@@ -1,4 +1,7 @@
 en:
+  notification_tabs:
+    compara_alert: "Price alerts"
+    compara_activity: "Orders, auctions and trades"
   topic_actions:
     review: "Review"
     submit_review: "Submit review"

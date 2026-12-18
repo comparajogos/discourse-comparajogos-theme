@@ -1,4 +1,7 @@
 pt_BR:
+  notification_tabs:
+    compara_alert: "Alertas de preço"
+    compara_activity: "Pedidos, leilões e trocas"
   topic_actions:
     review: "Avaliar"
     submit_review: "Enviar avaliação"
