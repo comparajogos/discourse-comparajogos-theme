@@ -1,5 +1,7 @@
+import { trustHTML } from "@ember/template";
 import UserMenuNotificationsList from "discourse/components/user-menu/notifications-list";
 import { apiInitializer } from "discourse/lib/api";
+import { escapeExpression } from "discourse/lib/utilities";
 import Site from "discourse/models/site";
 import { i18n } from "discourse-i18n";
 
@@ -30,6 +32,9 @@ class ComparaNotificationsList extends UserMenuNotificationsList {
 }
 
 export default apiInitializer((api) => {
+  // The Phosphor component has no drawing for this one.
+  api.replaceIcon("cart-shopping", "cj-ph-bold-shopping-cart");
+
   api.registerValueTransformer(
     "user-menu-notification-item-acting-user-avatar",
     ({ value, context: { notification } }) => {
@@ -55,7 +60,12 @@ export default apiInitializer((api) => {
           }
 
           get description() {
-            return this.notification.data.message;
+            return trustHTML(
+              escapeExpression(this.notification.data.message).replaceAll(
+                "\n",
+                "<br>"
+              )
+            );
           }
 
           get linkHref() {

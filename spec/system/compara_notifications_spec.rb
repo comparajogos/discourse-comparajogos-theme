@@ -44,7 +44,7 @@ RSpec.describe "Compara notifications in the user menu" do
       notification_type: Notification.types[:compara_alert],
       data: {
         title: "Alerta de preço",
-        message: "Azul",
+        message: "Azul por R$ 90\nLoja <b>A</b>",
         link: "/item/azul",
         image: "https://img.example/azul.jpg",
       }.to_json,
@@ -52,6 +52,11 @@ RSpec.describe "Compara notifications in the user menu" do
     visit "/latest"
     find("#toggle-current-user").click
     expect(page).to have_css("li.compara-alert img.avatar[src='https://img.example/azul.jpg']")
+    expect(
+      page.evaluate_script(
+        "document.querySelector('li.compara-alert .item-description').innerText",
+      ),
+    ).to eq("Azul por R$ 90\nLoja <b>A</b>")
     expect(
       page.evaluate_script(
         "getComputedStyle(document.querySelector('li.compara-alert img.avatar')).objectFit",
@@ -71,6 +76,11 @@ RSpec.describe "Compara notifications in the user menu" do
 
     find("#user-menu-button-compara-activity").click
     expect(page).to have_css("#quick-access-compara-activity li.compara-activity")
+    expect(page).to have_css(
+      "#user-menu-button-compara-activity use[href='#cj-ph-bold-shopping-cart']",
+      visible: :all,
+    )
+    expect(page).to have_css("symbol#cj-ph-bold-shopping-cart", visible: :all)
     expect(page).to have_no_css("#quick-access-compara-activity li.compara-alert")
 
     find("#quick-access-compara-activity .notifications-dismiss").click
@@ -85,7 +95,9 @@ RSpec.describe "Compara notifications in the user menu" do
     expect(page).to have_css("#quick-access-compara-activity li.compara-activity")
 
     find("#user-menu-button-compara-alert").click
-    expect(page).to have_css("#quick-access-compara-alert .empty-state, #quick-access-compara-alert .empty-state__container")
+    expect(page).to have_css(
+      "#quick-access-compara-alert .empty-state, #quick-access-compara-alert .empty-state__container",
+    )
     expect(page).to have_no_css("#quick-access-compara-alert li.compara-activity")
 
     find("#user-menu-button-compara-activity").click
