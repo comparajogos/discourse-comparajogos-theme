@@ -77,4 +77,18 @@ RSpec.describe "Compara notifications in the user menu" do
     expect(page).to have_no_css("#user-menu-button-compara-activity .badge-notification")
     expect(page).to have_css("#user-menu-button-compara-alert .badge-notification", text: "1")
   end
+
+  it "reloads the list when switching between its tabs" do
+    visit "/latest"
+    find("#toggle-current-user").click
+    find("#user-menu-button-compara-activity").click
+    expect(page).to have_css("#quick-access-compara-activity li.compara-activity")
+
+    find("#user-menu-button-compara-alert").click
+    expect(page).to have_css("#quick-access-compara-alert .empty-state, #quick-access-compara-alert .empty-state__container")
+    expect(page).to have_no_css("#quick-access-compara-alert li.compara-activity")
+
+    find("#user-menu-button-compara-activity").click
+    expect(page).to have_css("#quick-access-compara-activity li.compara-activity")
+  end
 end

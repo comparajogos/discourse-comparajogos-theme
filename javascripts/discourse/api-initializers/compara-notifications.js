@@ -73,12 +73,14 @@ export default apiInitializer((api) => {
   });
 
   Object.entries(ICONS).forEach(([type, tabIcon]) => {
+    // Ember keeps the previous tab's list when both tabs share a class.
+    const TabList = class extends ComparaNotificationsList {};
     api.registerUserMenuTab(
       (UserMenuTab) =>
         class extends UserMenuTab {
           id = type.replace("_", "-");
           icon = tabIcon;
-          panelComponent = ComparaNotificationsList;
+          panelComponent = TabList;
           notificationTypes = [type];
 
           get shouldDisplay() {
