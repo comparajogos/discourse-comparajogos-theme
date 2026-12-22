@@ -52,9 +52,8 @@ export default class CjHeaderNav extends Component {
       },
       {
         key: "lists",
-        href: username ? `${product}/u/${username}/lists` : signIn,
+        href: username ? `${product}/u/${username}/lists` : `${product}/lists`,
         icon: "list-star",
-        requiresAuth: !username,
       },
       {
         key: "plays",
@@ -67,11 +66,10 @@ export default class CjHeaderNav extends Component {
     if (this.siteSettings.chat_enabled) {
       links.push({
         key: "chat",
-        href: username ? getURL("/chat") : signIn,
+        href: getURL("/chat"),
         icon: "chats-circle",
-        requiresAuth: !username,
         active: route.startsWith("chat"),
-        unread: Boolean(ChatUnreadIndicator),
+        unread: Boolean(username && ChatUnreadIndicator),
       });
     }
 

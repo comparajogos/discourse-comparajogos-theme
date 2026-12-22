@@ -1,8 +1,11 @@
 import { visit } from "@ember/test-helpers";
 import { test } from "qunit";
+import getURL from "discourse/lib/get-url";
 import { acceptance, exists } from "discourse/tests/helpers/qunit-helpers";
 
-acceptance("Compara Jogos header nav", function () {
+acceptance("Compara Jogos header nav", function (needs) {
+  needs.settings({ chat_enabled: true });
+
   test("it renders the cross-product navigation in the header", async function (assert) {
     await visit("/latest");
 
@@ -13,19 +16,18 @@ acceptance("Compara Jogos header nav", function () {
     );
   });
 
-  test("catalog links ask anonymous visitors to sign in first", async function (assert) {
+  test("guests can browse lists and chat", async function (assert) {
     await visit("/latest");
 
-    const lists = document.querySelector('[data-cj-nav="lists"]');
-
-    assert.true(
-      lists.classList.contains("requires-auth"),
-      "the link is marked as needing an account"
-    );
-    assert.true(
-      lists.getAttribute("href").endsWith("/login"),
-      "it points at sign-in rather than a catalog page it cannot personalise"
-    );
+    assert
+      .dom('[data-cj-nav="lists"]')
+      .doesNotHaveClass("requires-auth")
+      .hasAttribute("href", `${settings.product_url.replace(/\/$/, "")}/lists`);
+    assert
+      .dom('[data-cj-nav="chat"]')
+      .doesNotHaveClass("requires-auth")
+      .hasAttribute("href", getURL("/chat"));
+    assert.dom('[data-cj-nav="plays"]').hasClass("requires-auth");
   });
 });
 
