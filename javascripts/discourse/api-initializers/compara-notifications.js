@@ -9,12 +9,7 @@ const ICONS = {
   compara_alert: "tag",
   compara_activity: "cart-shopping",
 };
-const ALLOWED_ICONS = new Set([
-  "tag",
-  "cart-shopping",
-  "right-left",
-  "gavel",
-]);
+const ALLOWED_ICONS = new Set(["tag", "cart-shopping", "right-left", "gavel"]);
 
 function isComparaNotification({ notification_type }) {
   const types = Site.currentProp("notification_types");
