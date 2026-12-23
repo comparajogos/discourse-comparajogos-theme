@@ -2,6 +2,20 @@
  * decisions, kept together so they can be reviewed as a set. Hiding a control
  * does not disable it; where the real fix is server-side, the comment says so. */
 
+/* Skip the greetings, but keep the headings for code verification steps. */
+.login-fullpage .login-welcome-header,
+.signup-fullpage .login-welcome-header:not(.code-login-form *) {
+  display: contents;
+
+  .login-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
 /* Signup asks only for what the catalog account already knows. */
 #login-form .user-fields,
 .login-form .user-fields {
