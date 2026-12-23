@@ -667,3 +667,29 @@ body.cj-unified-profile-shell {
 .mobile-view .login-body.has-alt-auth #login-form {
   margin-top: 0.25rem;
 }
+
+/* Mobile signup */
+.mobile-view .signup-body.passwordless-signup {
+  padding-top: 1rem;
+}
+
+.mobile-view .signup-body #create-account-title:has(~ .code-login-form__email-step) {
+  display: block;
+  padding: 0;
+  margin: 0 0 -0.5rem;
+
+  .login-title {
+    font-size: 1.5rem;
+    line-height: 1.25;
+    margin: 0;
+  }
+}
+
+.mobile-view .signup-body .signup-page-cta__disclaimer {
+  margin-block: 1rem 0.75rem;
+  font-size: var(--font-down-1);
+}
+
+.mobile-view .signup-body #login-buttons {
+  padding-inline: 0;
+}
