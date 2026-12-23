@@ -658,3 +658,12 @@ body.cj-unified-profile-shell {
 .user-menu li:is(.compara-alert, .compara-activity) .icon-avatar .avatar {
   object-fit: cover;
 }
+
+/* Mobile login spacing */
+.mobile-view .login-body.has-alt-auth #login-buttons {
+  margin-top: 1rem;
+}
+
+.mobile-view .login-body.has-alt-auth #login-form {
+  margin-top: 0.25rem;
+}
