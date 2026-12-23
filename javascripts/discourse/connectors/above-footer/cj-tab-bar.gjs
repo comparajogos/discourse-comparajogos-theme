@@ -1,19 +1,45 @@
 import Component from "@glimmer/component";
 import { tracked } from "@glimmer/tracking";
-import { concat } from "@ember/helper";
+import { concat, fn } from "@ember/helper";
+import { on } from "@ember/modifier";
 import { action } from "@ember/object";
 import didInsert from "@ember/render-modifiers/modifiers/did-insert";
 import willDestroy from "@ember/render-modifiers/modifiers/will-destroy";
 import { service } from "@ember/service";
 import getURL from "discourse/lib/get-url";
+import { wantsNewWindow } from "discourse/lib/intercept-click";
 import { eq } from "discourse/truth-helpers";
 import { i18n } from "discourse-i18n";
 import ChatUnreadIndicator from "discourse/plugins/chat/discourse/components/chat/header/icon/unread-indicator" with {
   discourseImport: "optional",
 };
 
+const TabLinks = <template>
+  {{#each @links key="key" as |link|}}
+    {{#let (eq link.key @active) as |active|}}
+      <a
+        {{on "click" (fn @select link)}}
+        href={{link.href}}
+        class={{if link.login "raw-link"}}
+        rel={{if link.login "nofollow"}}
+        data-tab={{link.key}}
+        aria-current={{if active "page"}}
+      >
+        <span class="cj-tab-icon">
+          <svg aria-hidden="true"><use
+              href={{concat "#cj-" link.icon (if active "-fill" "")}}
+            ></use></svg>
+          {{#if link.unread}}<ChatUnreadIndicator />{{/if}}
+        </span>
+        {{i18n (themePrefix (concat "header_nav." link.key))}}
+      </a>
+    {{/let}}
+  {{/each}}
+</template>;
+
 export default class CjTabBar extends Component {
   @service currentUser;
+  @service mobileTabBar;
   @service router;
   @service site;
   @service siteSettings;
@@ -28,6 +54,34 @@ export default class CjTabBar extends Component {
     );
   }
 
+  get docked() {
+    return (
+      this.siteSettings.mobile_footer_navigation && this.mobileTabBar.enabled
+    );
+  }
+
+  // Core registers this slot only while its footer is mounted. Add a sibling
+  // so the views, their scroll behavior and their lifecycle stay with core.
+  get footer() {
+    return this.mobileTabBar.viewsSlot?.closest(".mobile-tab-bar");
+  }
+
+  @action
+  select(link, event) {
+    if (
+      !this.docked ||
+      !link.section ||
+      wantsNewWindow(event) ||
+      event.altKey
+    ) {
+      return;
+    }
+    if (this.mobileTabBar.tabs.some(({ key }) => key === link.section)) {
+      event.preventDefault();
+      this.mobileTabBar.selectTab(link.section);
+    }
+  }
+
   get product() {
     return settings.product_url.replace(/\/$/, "");
   }
@@ -37,7 +91,12 @@ export default class CjTabBar extends Component {
     const user = this.currentUser?.username;
     const links = [
       { key: "home", href: `${product}/`, icon: "house" },
-      { key: "forum", href: getURL("/latest"), icon: "users-three" },
+      {
+        key: "forum",
+        section: "main",
+        href: getURL("/latest"),
+        icon: "users-three",
+      },
       {
         key: "plays",
         href: user
@@ -57,6 +116,7 @@ export default class CjTabBar extends Component {
     if (this.siteSettings.chat_enabled) {
       links.push({
         key: "chat",
+        section: "chat",
         href: getURL("/chat"),
         icon: "chats-circle",
         unread: Boolean(user && ChatUnreadIndicator),
@@ -115,33 +175,38 @@ export default class CjTabBar extends Component {
 
   <template>
     {{#if this.enabled}}
-      <nav
-        class="cj-tab-bar"
-        data-mobile-navigation
-        aria-label={{i18n (themePrefix "header_nav.mobile_label")}}
-        {{didInsert this.setup}}
-        {{willDestroy this.teardown}}
-      >
-        {{#each this.links key="key" as |link|}}
-          {{#let (eq link.key this.active) as |active|}}
-            <a
-              href={{link.href}}
-              class={{if link.login "raw-link"}}
-              rel={{if link.login "nofollow"}}
-              data-tab={{link.key}}
-              aria-current={{if active "page"}}
+      {{#if this.docked}}
+        {{#if this.footer}}
+          {{#in-element this.footer insertBefore=null}}
+            <div
+              class="cj-tab-bar cj-tab-bar--docked"
+              data-mobile-navigation
+              {{didInsert this.setup}}
+              {{willDestroy this.teardown}}
             >
-              <span class="cj-tab-icon">
-                <svg aria-hidden="true"><use
-                    href={{concat "#cj-" link.icon (if active "-fill" "")}}
-                  ></use></svg>
-                {{#if link.unread}}<ChatUnreadIndicator />{{/if}}
-              </span>
-              {{i18n (themePrefix (concat "header_nav." link.key))}}
-            </a>
-          {{/let}}
-        {{/each}}
-      </nav>
+              <TabLinks
+                @links={{this.links}}
+                @active={{this.active}}
+                @select={{this.select}}
+              />
+            </div>
+          {{/in-element}}
+        {{/if}}
+      {{else}}
+        <nav
+          class="cj-tab-bar"
+          data-mobile-navigation
+          aria-label={{i18n (themePrefix "header_nav.mobile_label")}}
+          {{didInsert this.setup}}
+          {{willDestroy this.teardown}}
+        >
+          <TabLinks
+            @links={{this.links}}
+            @active={{this.active}}
+            @select={{this.select}}
+          />
+        </nav>
+      {{/if}}
     {{/if}}
   </template>
 }

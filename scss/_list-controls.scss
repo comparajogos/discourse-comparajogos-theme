@@ -271,6 +271,51 @@ body:not([data-cj-filter])
   }
 }
 
+@include viewport.until(sm) {
+  html:has(.cj-tab-bar--docked) {
+    /* The footer keeps the same nav-item classes and Phosphor masks. */
+    .mobile-tab-bar__views #navigation-bar > li > a {
+      gap: var(--space-1);
+      padding-inline: var(--space-2);
+
+      &::before {
+        inline-size: 1rem;
+        block-size: 1rem;
+      }
+    }
+
+    /* Share the rail's second line with the tag selector. */
+    #main-outlet:has(> .cj-category-carousel):has(> .list-controls .tag-drop) {
+      $tag-width: 8.5rem;
+      $tag-height: 2rem;
+
+      .cj-category-carousel__context,
+      .cj-category-carousel__content::after {
+        max-inline-size: calc(100% - #{$tag-width});
+      }
+
+      > .list-controls {
+        inset-block-start: calc(
+          var(--cj-sticky-header-offset) + #{$category-rail-sticky-height} -
+            #{$tag-height}
+        );
+        align-self: flex-end;
+        width: $tag-width;
+        z-index: z("base") + 2;
+        margin-block-start: -$tag-height;
+        padding-block: 0;
+        background: transparent;
+
+        .tag-drop .select-kit-header {
+          min-height: $tag-height;
+          padding: 0;
+          font-size: var(--font-down-1);
+        }
+      }
+    }
+  }
+}
+
 /* The tag filter is the rail's counterpart — the other thing that says what you
  * are looking at — so it carries a glyph the way the filter tabs do. Core's
  * trailing caret stays; this is the leading mark. */

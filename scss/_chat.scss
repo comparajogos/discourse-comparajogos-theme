@@ -25,7 +25,7 @@
   /* Core sizes the channel to the viewport less the header; the panel's own
    * margins have to come off too. */
 
-  .chat-channel {
+  html:not(.mobile-tab-bar-visible) & .chat-channel {
     height: calc(
       var(--composer-vh, 1vh) *
         100 - var(--main-outlet-offset, 0px) - var(--space-5) * 2 -
@@ -255,23 +255,58 @@ html.has-full-page-chat {
       border-radius: 0;
     }
 
-    .chat-channel {
+    html:not(.mobile-tab-bar-visible) & .chat-channel {
       height: calc(
         var(--composer-vh, 1vh) * 100 - var(--main-outlet-offset, 0px) -
           1px - var(--chat-header-offset, 0) - var(--composer-height, 0px)
       );
     }
 
+    /* Core's compact row renders labels and unread badges. Use the same
+     * mask technique as the discovery filters, leaving the links intact. */
+
+    .mobile-tab-bar:has(.cj-tab-bar--docked) .c-footer.--pills {
+      .nav-pills > li > a {
+        gap: var(--space-1);
+      }
+
+      #c-footer-channels::before {
+        mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M224,88H175.4l8.47-46.57a8,8,0,0,0-15.74-2.86l-9,49.43H111.4l8.47-46.57a8,8,0,0,0-15.74-2.86L95.14,88H48a8,8,0,0,0,0,16H92.23L83.5,152H32a8,8,0,0,0,0,16H80.6l-8.47,46.57a8,8,0,0,0,6.44,9.3A7.79,7.79,0,0,0,80,224a8,8,0,0,0,7.86-6.57l9-49.43H144.6l-8.47,46.57a8,8,0,0,0,6.44,9.3A7.79,7.79,0,0,0,144,224a8,8,0,0,0,7.86-6.57l9-49.43H208a8,8,0,0,0,0-16H163.77l8.73-48H224a8,8,0,0,0,0-16Zm-76.5,64H99.77l8.73-48h47.73Z'/%3E%3C/svg%3E");
+      }
+
+      #c-footer-direct-messages::before {
+        mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M117.25,157.92a60,60,0,1,0-66.5,0A95.83,95.83,0,0,0,3.53,195.63a8,8,0,1,0,13.4,8.74,80,80,0,0,1,134.14,0,8,8,0,0,0,13.4-8.74A95.83,95.83,0,0,0,117.25,157.92ZM40,108a44,44,0,1,1,44,44A44.05,44.05,0,0,1,40,108Zm210.14,98.7a8,8,0,0,1-11.07-2.33A79.83,79.83,0,0,0,172,168a8,8,0,0,1,0-16,44,44,0,1,0-16.34-84.87,8,8,0,1,1-5.94-14.85,60,60,0,0,1,55.53,105.64,95.83,95.83,0,0,1,47.22,37.71A8,8,0,0,1,250.14,206.7Z'/%3E%3C/svg%3E");
+      }
+
+      #c-footer-threads::before {
+        mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M216,80H184V48a16,16,0,0,0-16-16H40A16,16,0,0,0,24,48V176a8,8,0,0,0,13,6.22L72,154V184a16,16,0,0,0,16,16h93.59L219,230.22a8,8,0,0,0,5,1.78,8,8,0,0,0,8-8V96A16,16,0,0,0,216,80ZM66.55,137.78,40,159.25V48H168v88H71.58A8,8,0,0,0,66.55,137.78ZM216,207.25l-26.55-21.47a8,8,0,0,0-5-1.78H88V152h80a16,16,0,0,0,16-16V96h32Z'/%3E%3C/svg%3E");
+      }
+
+      :is(
+        #c-footer-channels,
+        #c-footer-direct-messages,
+        #c-footer-threads
+      )::before {
+        content: "";
+        flex: none;
+        inline-size: 1rem;
+        block-size: 1rem;
+        background: currentcolor;
+        mask-size: contain;
+        mask-repeat: no-repeat;
+      }
+    }
+
     /* Core's chat footer is content-sized, so its 0.75rem block padding makes
      * it taller than both the client and the forum tab bar. Keep one shared
      * 3.5rem navigation rhythm and let the safe-area inset sit below it. */
 
-    .c-footer {
+    .c-footer:not(.--pills) {
       align-items: stretch;
       background: var(--cj-panel);
       border-block-start-color: var(--cj-border);
 
-      &__item {
+      .c-footer__item {
         /* Navigation destinations divide the footer, not the available text.
          * Core leaves these content-sized, so the longer Threads label shifts
          * every centre around it instead of producing an even tab rhythm. */
@@ -331,7 +366,7 @@ html.has-full-page-chat {
         }
       }
 
-      &__item.--active::before,
+      .c-footer__item.--active::before,
       #c-footer-starred::before {
         display: block;
         flex: 0 0 auto;

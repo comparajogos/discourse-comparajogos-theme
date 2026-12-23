@@ -39,6 +39,13 @@ enable `show_mobile_tab_bar`. The forum and Chat links use Discourse's mount
 point. Members open their own lists and guests open public lists. The guest
 Plays login requires the forum and catalog to share an origin.
 
+For the two-row mobile layout, enable the Discourse upcoming change
+`mobile_footer_navigation` and set `mobile_footer_navigation_tabs` to
+`main|chat`. This keeps other plugin destinations in the menu. The theme
+mounts its links alongside core’s views using `mobileTabBar.viewsSlot`.
+Core handles Back, section history, filters, Menu and Create. Turning off the
+experiment restores the standalone bar and Chat’s separate footer.
+
 When upgrading, update the theme first and then detach the standalone
 Discourse Tab Bar component from this theme. The built-in bar hides the old
 one during the transition. The built-in bar ignores the old tab strings and
