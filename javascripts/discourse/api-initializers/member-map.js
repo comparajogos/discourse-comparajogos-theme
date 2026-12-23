@@ -34,19 +34,17 @@ function regroup(group) {
   group.addLayers(members);
 }
 
-async function vectorLayer(map, root, controller) {
+async function vectorLayer(map, root, controller, timeout) {
   const { signal } = controller;
   const dark = getComputedStyle(root)
     .getPropertyValue("--cj-map-filter")
     .includes("invert");
   const [response] = await Promise.all([
-    fetch(
-      "https://tiles.openfreemap.org/styles/" + (dark ? "fiord" : "liberty"),
-      { signal }
-    ),
+    fetch("https://tiles.openfreemap.org/styles/liberty", { signal }),
     loadScript(new URL("/vendor/forum-map-v1.js", window.location.origin).href),
   ]);
   if (!response.ok) {
+    controller.abort();
     return;
   }
   const style = window.cjMapStyle(await response.json(), dark);
@@ -54,32 +52,21 @@ async function vectorLayer(map, root, controller) {
     return;
   }
   const { L } = window;
-  const tiles = [];
-  map.eachLayer((layer) => {
-    if (layer instanceof L.TileLayer) {
-      tiles.push(layer);
-    }
-  });
   const base = window.MaplibreGLLeaflet.maplibreGL({
     style,
     interactive: false,
     attributionControl: false,
   });
   let credits;
-  const timeout = window.setTimeout(() => controller.abort(), 12000);
   signal.addEventListener(
     "abort",
     () => {
-      window.clearTimeout(timeout);
       root.classList.remove("cj-vector-map");
       credits?.remove();
       if (!base.getMaplibreMap()) {
         base.onRemove = () => base.getContainer()?.remove();
       }
       base.remove();
-      if (root.isConnected) {
-        tiles.forEach((tile) => tile.addTo(map));
-      }
     },
     { once: true }
   );
@@ -96,7 +83,6 @@ async function vectorLayer(map, root, controller) {
     window.clearTimeout(timeout);
     map.setMaxZoom(19);
     map.setMinZoom(1);
-    tiles.forEach((tile) => tile.remove());
     root.classList.add("cj-vector-map");
     credits = L.control
       .attribution({ prefix: false, position: "bottomright" })
@@ -105,11 +91,11 @@ async function vectorLayer(map, root, controller) {
   });
 }
 
-function enhance(map, root) {
+function enhance(map, root, raster) {
   const input = root.querySelector(".map-search input[type=text]");
   const controller = new AbortController();
   const reset = () => {
-    if (!root.isConnected || input?.value) {
+    if (controller.signal.aborted || !root.isConnected || input?.value) {
       return;
     }
     if (map.getPane("mapPane").classList.contains("leaflet-zoom-anim")) {
@@ -127,8 +113,31 @@ function enhance(map, root) {
   }
   map.eachLayer(regroup);
   map.on("layeradd", ({ layer }) => regroup(layer));
-  requestAnimationFrame(reset);
-  vectorLayer(map, root, controller).catch(() => controller.abort());
+  requestAnimationFrame(() => {
+    if (controller.signal.aborted || !root.isConnected) {
+      return;
+    }
+    reset();
+    if (!raster) {
+      return;
+    }
+    if (!window.WebGL2RenderingContext) {
+      raster.addTo(map);
+      return;
+    }
+    // A renderer failure must not disable search or restore tiles on navigation.
+    const renderer = new AbortController();
+    // Bound the time members can see markers without a basemap.
+    const timeout = window.setTimeout(() => renderer.abort(), 3000);
+    renderer.signal.addEventListener("abort", () => {
+      window.clearTimeout(timeout);
+      if (!controller.signal.aborted && root.isConnected) {
+        raster.addTo(map);
+      }
+    });
+    controller.signal.addEventListener("abort", () => renderer.abort());
+    vectorLayer(map, root, renderer, timeout).catch(() => renderer.abort());
+  });
   return () => {
     controller.abort();
     map.remove();
@@ -136,7 +145,8 @@ function enhance(map, root) {
 }
 
 export default apiInitializer((api) => {
-  if (!api.container.lookup("service:site-settings").location_users_map) {
+  const settings = api.container.lookup("service:site-settings");
+  if (!settings.location_users_map) {
     return;
   }
   // Locations loads its own Leaflet lazily. Register before its load callback
@@ -154,11 +164,35 @@ export default apiInitializer((api) => {
     }
     document.removeEventListener("load", install, true);
     window.L.Map.addInitHook(function () {
+      // Locations adds its base layer while the map is detached. Waiting for
+      // the next frame to remove it already lets the browser fetch the tiles.
+      const originalMaxZoom = this.options.maxZoom;
+      let raster;
+      const defer = ({ layer }) => {
+        if (
+          layer instanceof window.L.TileLayer &&
+          layer.options.attribution === settings.location_map_attribution
+        ) {
+          // MarkerCluster needs a finite maximum even without a tile layer.
+          this.setMaxZoom(this.getMaxZoom());
+          raster = layer.remove();
+        }
+      };
+      if (
+        !this.getContainer().isConnected &&
+        document.querySelector(".users-map-container")
+      ) {
+        this.once("layeradd", defer);
+      }
       requestAnimationFrame(() => {
+        this.off("layeradd", defer);
         const root = this.getContainer()?.closest(".users-map-container");
         if (root?.isConnected) {
           active?.dispose();
-          active = { root, dispose: enhance(this, root) };
+          active = { root, dispose: enhance(this, root, raster) };
+        } else if (raster) {
+          raster.addTo(this);
+          this.setMaxZoom(originalMaxZoom);
         }
       });
     });

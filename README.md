@@ -224,7 +224,9 @@ The member directory at `/f/locations/users_map` uses the Locations plugin for
 the user list, search, avatar links, coordinate handling and profile editing.
 The theme listens for the plugin's lazy Leaflet load. Only maps inside
 `.users-map-container` receive the shared style and more compact clusters.
-It keeps the original tile layer until the vector renderer loads. The catalog
+It defers the native tile layer while the vector renderer starts. If WebGL
+is unavailable, startup fails, or the map takes longer than three seconds to
+load, it uses the original raster layer. The catalog
 build serves `/vendor/forum-map-v1.js` from the same origin. Publish that file
 before enabling the theme. For a breaking renderer change, publish a new URL
 before changing the theme.
