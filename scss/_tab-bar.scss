@@ -9,90 +9,6 @@
   display: none;
 }
 
-@keyframes cj-tab-icon {
-  0% {
-    transform: translateY(0.5px) scale(0.94);
-  }
-
-  7% {
-    transform: translateY(0.055px) scale(1.029);
-  }
-
-  15% {
-    transform: translateY(-0.345px) scale(1.109);
-  }
-
-  26% {
-    transform: translateY(-0.655px) scale(1.171);
-  }
-
-  39% {
-    transform: translateY(-0.775px) scale(1.195);
-  }
-
-  45% {
-    transform: translateY(-0.68px) scale(1.176);
-  }
-
-  56% {
-    transform: translateY(-0.04px) scale(1.048);
-  }
-
-  71% {
-    transform: translateY(0.23px) scale(0.994);
-  }
-
-  77% {
-    transform: translateY(0.185px) scale(1.003);
-  }
-
-  91% {
-    transform: translateY(0.025px) scale(1.035);
-  }
-
-  100% {
-    transform: translateY(0) scale(1.04);
-  }
-}
-
-@keyframes cj-tab-part {
-  0% {
-    transform: translateY(1.03px);
-  }
-
-  10% {
-    transform: translateY(0.062px);
-  }
-
-  22% {
-    transform: translateY(-0.752px);
-  }
-
-  39% {
-    transform: translateY(-1.03px);
-  }
-
-  45% {
-    transform: translateY(-0.917px);
-  }
-
-  58% {
-    transform: translateY(0.031px);
-  }
-
-  71% {
-    transform: translateY(0.278px);
-  }
-
-  88% {
-    transform: translateY(0.072px);
-  }
-
-  100% {
-    transform: translateY(0);
-  }
-}
-
 @if $show_mobile_tab_bar == "true" and $product_url != "" {
   @include viewport.until(sm) {
     $height: var(--cj-mobile-nav-height);
@@ -126,8 +42,7 @@
       letter-spacing: 0.4px;
       text-decoration: none;
 
-      &[aria-current],
-      &.is-active {
+      &[aria-current] {
         color: var(--cj-tab-active);
       }
     }
@@ -161,17 +76,6 @@
     .cj-tab-icon > svg {
       grid-area: 1 / 1;
       overflow: visible;
-    }
-
-    span.cj-splash__tab-bar-icon {
-      display: grid;
-
-      > svg {
-        grid-area: 1 / 1;
-        width: 100%;
-        height: 100%;
-        overflow: visible;
-      }
     }
 
     .cj-tab-icon > svg + svg,
@@ -226,7 +130,9 @@
       }
 
       .cj-tab-icon > svg {
-        transition: opacity 75ms ease-out;
+        transition:
+          transform 145ms ease-out,
+          opacity 75ms ease-out;
       }
 
       .tab-left {
@@ -242,66 +148,69 @@
       }
 
       :is(.tab-left, .tab-center, .tab-right) {
-        --tab-from: translateY(11px);
+        --tab-from: translateY(1.03px);
       }
 
       .tab-play {
-        --tab-from: translateX(-9px);
+        --tab-from: translateX(-0.84px);
         --tab-duration: 305;
       }
 
       .tab-star {
+        transform-origin: 62.5% 57.8%;
+
         --tab-from: rotate(-17deg);
       }
 
       .tab-front {
-        --tab-from: rotate(9deg) translateY(5px);
+        transform-origin: 37.5% 40.7%;
+
+        --tab-from: rotate(9deg) translateY(0.47px);
         --tab-duration: 325;
       }
 
       .tab-back {
-        --tab-from: rotate(-10deg) translateY(-3px);
+        transform-origin: 62.9% 59.6%;
+
+        --tab-from: rotate(-10deg) translateY(-0.28px);
         --tab-duration: 380;
       }
 
-      .cj-tab-icon > svg + svg > * {
+      .cj-tab-icon > svg + svg {
         transform: var(--tab-from, none);
-        transform-box: fill-box;
-        transform-origin: center;
-        transition: transform 145ms ease-out;
       }
 
-      [aria-current] > .cj-tab-icon > svg + svg > * {
+      [aria-current] > .cj-tab-icon > svg + svg {
         transform: none;
-        transition: transform calc(var(--tab-duration, 365) * 1ms)
-          linear(
-            0,
-            0.94 10%,
-            1.73 22%,
-            2 39%,
-            1.89 45%,
-            0.97 58%,
-            0.73 71%,
-            0.93 88%,
-            1
-          );
+        transition:
+          transform calc(var(--tab-duration, 365) * 1ms)
+            linear(
+              0,
+              0.94 10%,
+              1.73 22%,
+              2 39%,
+              1.89 45%,
+              0.97 58%,
+              0.73 71%,
+              0.93 88%,
+              1
+            ),
+          opacity 75ms ease-out;
+      }
+
+      /* The handoff script plays these. Safari freezes linear() while a page loads. */
+      a[data-handoff][aria-current] > .cj-tab-icon,
+      a[data-handoff][aria-current] > .cj-tab-icon > svg {
+        scale: none;
+        transition: none;
       }
 
       .cj-splash__tab-bar-icon {
         transform: translateY(0.5px) scale(0.94);
-      }
 
-      /* Starts on first paint. Safari keeps plain keyframes moving while the forum boots. */
-      span.cj-splash__tab-bar-icon {
-        animation: cj-tab-icon 340ms linear;
-
-        > svg {
-          animation: cj-tab-part calc(var(--tab-duration) * 1ms) linear;
+        + .cj-splash__tab-bar-icon {
+          transform: translateY(0) scale(1.04);
         }
-      }
-
-      .is-active > .cj-splash__tab-bar-icon {
-        transform: translateY(0) scale(1.04);
       }
     }
 

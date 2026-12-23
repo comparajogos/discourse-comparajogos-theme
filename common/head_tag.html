@@ -84,58 +84,47 @@
       return;
     }
 
-    let pending;
-    document.addEventListener(
-      "click",
-      (event) => {
-        pending = null;
-        const link = event.target.closest?.(
-          "[data-mobile-navigation] a[data-handoff]"
-        );
-        if (
-          !link ||
-          link.origin !== location.origin ||
-          reduced.matches ||
-          event.button ||
-          event.metaKey ||
-          event.ctrlKey ||
-          event.shiftKey ||
-          event.altKey
-        )
-          return;
-        const tap = { path: link.pathname, time: 0, start: Date.now() };
-        pending = tap;
-        // A warm WebView switches without pagehide, before the first outgoing frame.
-        if (native) return save();
-        const icon = link.querySelector("span");
-        // Remember only frames the source could paint. Navigation may freeze its timeline.
-        requestAnimationFrame(function sample() {
-          if (pending !== tap || !icon || Date.now() - tap.start > 1000) return;
-          const spring = icon
-            .getAnimations()
-            .find((a) => a.transitionProperty === "transform");
-          if (spring) tap.time = spring.currentTime || 0;
-          else if (tap.time) {
-            tap.time = 340;
-            return;
-          }
-          requestAnimationFrame(sample);
-        });
-      },
-      true
-    );
-
-    function save() {
-      if (!pending) return;
+    let start;
+    // The bar lights its tab in its own click handler first. Play before the page starts loading.
+    addEventListener("click", (event) => {
+      start = 0;
+      const link = event.target.closest?.(
+        "[data-mobile-navigation] a[data-handoff]"
+      );
+      if (
+        !link ||
+        link.origin !== location.origin ||
+        event.defaultPrevented ||
+        reduced.matches ||
+        event.button ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey
+      )
+        return;
+      start = performance.now();
+      play(link);
       try {
-        store.setItem(key, JSON.stringify(pending));
+        store.setItem(
+          key,
+          JSON.stringify({ path: link.pathname, start: Date.now() })
+        );
       } catch {
         // Storage is optional.
       }
-      pending = null;
-    }
-    if (!native) addEventListener("pagehide", save);
+      if (native) return;
+      // Safari stops drawing once a load starts. Show the tab first.
+      event.preventDefault();
+      const tap = start;
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          if (start === tap) location.assign(link.href);
+        })
+      );
+    });
 
+    // A page that arrives mid-spring carries on from the same point.
     function resume() {
       let tap;
       try {
@@ -146,33 +135,33 @@
       } catch {
         return;
       }
+      // Chat redirects, so also accept the lit tab's own address.
+      const link = document.querySelector(
+        "[data-mobile-navigation] [aria-current]"
+      );
       const age = Date.now() - tap?.start;
       if (
-        tap?.path !== location.pathname ||
+        ![location.pathname, link?.pathname].includes(tap?.path) ||
         reduced.matches ||
-        !(age >= 0 && age < 10000) ||
-        !(tap.time >= 0 && tap.time < 340)
+        !(age >= 0 && age < 380)
       )
         return;
-      requestAnimationFrame(() => {
-        start = performance.now() - tap.time;
-        play();
-      });
+      start = performance.now() - age;
+      play();
     }
 
-    let start;
     // Safari only keeps plain keyframes moving while the page is busy loading.
     const spring = (points, pose) =>
       points.map(([offset, progress]) => ({
         offset,
         transform: pose(1 - progress),
       }));
-    function play() {
+    function play(
+      link = document.querySelector("[data-mobile-navigation] [aria-current]")
+    ) {
       const time = performance.now() - start;
       if (!(time < 380)) return;
-      const icon = document.querySelector(
-        "[data-mobile-navigation] [aria-current] > span"
-      );
+      const icon = link?.querySelector("span");
       if (!icon) return;
       icon.animate(
         spring(
@@ -194,7 +183,7 @@
         { duration: 340, delay: -time }
       );
       // Each part springs in from the offset the stylesheet gives it.
-      for (const part of icon.querySelectorAll("[class^=tab-]")) {
+      for (const part of icon.querySelectorAll("svg + svg")) {
         const style = getComputedStyle(part);
         const from = style.getPropertyValue("--tab-from").trim();
         if (!from) continue;
@@ -221,22 +210,29 @@
       }
     }
     // The live bar replaces the loading bar mid-spring. Carry the spring over.
-    document.addEventListener("tab-bar:ready", play);
+    document.addEventListener("tab-bar:ready", () => play());
+    // The hidden view may have started its own spring. Only the tapped one should play.
+    const arrive = () =>
+      requestAnimationFrame(() => {
+        const icon = document.querySelector(
+          "[data-mobile-navigation] [aria-current] > span"
+        );
+        icon?.getAnimations({ subtree: true }).forEach((item) => item.finish());
+        resume();
+      });
     if (native)
       addEventListener("native:navigate", (event) => {
         // Let the existing router commit before reading the active link.
         queueMicrotask(() => {
-          if (event.transition) event.transition.then(resume, () => {});
-          else if (event.detail === location.href) resume();
+          if (event.transition)
+            event.transition.then(
+              (done) => done !== false && arrive(),
+              () => {}
+            );
+          else if (event.detail === location.href) arrive();
         });
       });
-
-    // Theme scripts are deferred, so the loading bar starts its own spring in CSS.
-    if (!native) store.removeItem(key);
-    const loading = document
-      .querySelector("span.cj-splash__tab-bar-icon")
-      ?.getAnimations()[0];
-    if (loading) start = performance.now() - loading.currentTime;
+    resume();
   })();
 </script>
 

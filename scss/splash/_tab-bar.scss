@@ -2,9 +2,7 @@
 
 @if $show_mobile_tab_bar == "true" and $product_url != "" {
   @include viewport.until(sm) {
-    /* Guests have the same mobile bar as members. Full-page Chat supplies
-     * its own footer instead. */
-
+    /* Guests have the same mobile bar as members. */
     #cj-splash {
       --cj-mobile-tab-bar-clearance: var(--cj-mobile-nav-height);
     }
@@ -22,8 +20,46 @@
             [data-path^="/f/chat/"]
           )
       )
-      :is(.cj-splash__tab-bar, .cj-splash__sidebar-toggle) {
+      .cj-splash__sidebar-toggle {
       display: none;
+    }
+
+    .cj-splash__tab-bar {
+      .cj-splash__forum {
+        color: var(--cj-tab-active);
+      }
+
+      .cj-splash__forum > svg:first-child,
+      .cj-splash__chat > svg + svg {
+        display: none;
+      }
+    }
+
+    /* Under /f the server drops the path from data-path, so ask the canonical URL. */
+    html:is(
+        :has(head link[rel="canonical"][href*="/f/chat/"]),
+        :has(head link[rel="canonical"][href$="/f/chat"]),
+        :has(body > noscript[data-path="/chat"]),
+        :has(body > noscript[data-path^="/chat/"])
+      )
+      .cj-splash__tab-bar {
+      .cj-splash__forum {
+        color: var(--cj-tab-muted);
+      }
+
+      .cj-splash__chat {
+        color: var(--cj-tab-active);
+      }
+
+      .cj-splash__forum > svg:first-child,
+      .cj-splash__chat > svg + svg {
+        display: block;
+      }
+
+      .cj-splash__forum > svg + svg,
+      .cj-splash__chat > svg:first-child {
+        display: none;
+      }
     }
 
     .cj-splash__home::after {
