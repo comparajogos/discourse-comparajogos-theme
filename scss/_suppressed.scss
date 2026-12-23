@@ -2,8 +2,8 @@
  * decisions, kept together so they can be reviewed as a set. Hiding a control
  * does not disable it; where the real fix is server-side, the comment says so. */
 
-/* Keep the login greeting available to screen readers. */
-.login-fullpage .login-welcome-header {
+/* Keep the login heading available to screen readers on mobile. */
+.mobile-view .login-fullpage .login-welcome-header {
   display: contents;
 
   .login-title {
