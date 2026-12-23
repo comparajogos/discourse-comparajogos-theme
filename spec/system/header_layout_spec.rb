@@ -38,6 +38,28 @@ RSpec.describe "Compara Jogos header" do
           page.evaluate_async_script(
             "document.fonts.ready.then(arguments[0].bind(null, true))"
           )
+          if width == 390
+            expect(page).to have_css(
+              'meta[name="viewport"]',
+              visible: :all,
+              count: 1
+            )
+            expect(page).to have_css(
+              'meta[name="viewport"][content*="viewport-fit=cover"]',
+              visible: :all
+            )
+            %w[
+              apple-mobile-web-app-capable
+              mobile-web-app-capable
+            ].each do |name|
+              expect(page).to have_css(
+                %(meta[name="#{name}"][content="yes"]),
+                visible: :all,
+                count: 1
+              )
+            end
+          end
+
           geometry = page.evaluate_script(<<~JS)
             (() => {
               const rect = selector => document.querySelector(selector).getBoundingClientRect();
@@ -56,12 +78,15 @@ RSpec.describe "Compara Jogos header" do
                 search: compare("search-control", ".search-menu"),
                 account: compare("auth", ".panel"),
               };
+              const bar = splash.querySelector(".cj-splash__tab-bar");
+              const barHeight = bar.offsetHeight - parseFloat(getComputedStyle(bar).paddingBottom);
               splash.style.removeProperty("display");
               const links = [...document.querySelectorAll(".cj-nav-item")].filter(el => el.offsetWidth);
               const search = rect(".d-header .search-menu");
               const market = links.at(-1).getBoundingClientRect();
               return {
                 deltas,
+                barHeight,
                 clickable: links.every(link => {
                   const box = link.getBoundingClientRect();
                   return link.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
@@ -79,6 +104,7 @@ RSpec.describe "Compara Jogos header" do
           JS
           aggregate_failures("at #{width}px") do
             expect(geometry["deltas"].values.flatten).to all(eq(0))
+            expect(geometry["barHeight"]).to eq(width < 640 ? 56 : 0)
             expect(geometry["clickable"]).to be(true)
             expect(geometry["gap"]).to be >= 8
             expect(geometry["height"]).to eq(width < 640 ? 58 : 74)

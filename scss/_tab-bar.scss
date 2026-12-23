@@ -15,14 +15,24 @@ $height: 3.5rem;
     --cj-mobile-tab-bar-clearance: var(--cj-mobile-nav-height);
   }
 
+  /* Match React's fixed content row. The home indicator adds space below
+   * the row, including while the loading shell is still on screen. */
+
+  html body .d-tab-bar,
+  .cj-splash__tab-bar {
+    position: fixed;
+    bottom: 0;
+    box-sizing: content-box;
+    height: var(--cj-mobile-nav-height);
+    padding-bottom: env(safe-area-inset-bottom, 0);
+  }
+
   /* The component declares the active colour with the same three-class
    * specificity and component compilation order is not a product contract.
    * Anchor the override to the document shell so foreground selection remains
    * fill-only without reaching for !important. */
 
   html body .d-tab-bar {
-    box-sizing: content-box;
-    height: $height;
     background: var(--cj-panel);
     border-block-start: 0;
     box-shadow: none;
@@ -71,7 +81,7 @@ $height: 3.5rem;
 
   @include viewport.until(md) {
     body:has(.d-tab-bar) #main-outlet {
-      padding-block-end: calc($height + env(safe-area-inset-bottom));
+      padding-block-end: calc($height + env(safe-area-inset-bottom, 0px));
     }
 
     /* The bar owns the safe area. The component's draft margin and core's
@@ -79,26 +89,26 @@ $height: 3.5rem;
      * leaving a gap below the draft or an empty strip inside it. */
 
     body:has(.d-tab-bar) #reply-control:is(.draft, .saving) {
-      bottom: calc($height + env(safe-area-inset-bottom));
+      bottom: calc($height + env(safe-area-inset-bottom, 0px));
       margin-block-end: 0;
       padding-block-end: 0;
     }
 
     body:has(.d-tab-bar) .with-topic-progress {
       bottom: calc(
-        $height + env(safe-area-inset-bottom) + var(--composer-height, 0px)
+        $height + env(safe-area-inset-bottom, 0px) + var(--composer-height, 0px)
       );
     }
 
     body:has(.d-tab-bar)
       .ai-bot-docked-composer:not(.docked-composer--keyboard-open) {
-      bottom: calc($height + env(safe-area-inset-bottom));
+      bottom: calc($height + env(safe-area-inset-bottom, 0px));
       padding-bottom: 0.5em;
     }
 
     body:has(.d-tab-bar) .navigation-controls {
       inset-block-end: calc(
-        $height + var(--space-3) + env(safe-area-inset-bottom)
+        $height + var(--space-3) + env(safe-area-inset-bottom, 0px)
       );
     }
 
