@@ -92,6 +92,8 @@ function colorDefinitions() {
   /* Mobile navigation shared with React */
   --cj-tab-muted: #{dark-light-choose(${light.product.tabMuted}, ${dark.product.tabMuted})};
   --cj-tab-active: #{dark-light-choose(${light.product.tabActive}, ${dark.product.tabActive})};
+  --cj-appearance-icon: #{dark-light-choose(${light.product.appearanceIcon}, ${dark.product.appearanceIcon})};
+  --cj-appearance-selected: #{dark-light-choose(${light.product.appearanceSelected}, ${dark.product.appearanceSelected})};
 
   /* Chat navigation */
   --cj-mobile-nav-foreground: #{dark-light-choose(

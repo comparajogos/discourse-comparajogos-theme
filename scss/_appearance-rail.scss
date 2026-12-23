@@ -1,0 +1,99 @@
+@use "lib/viewport";
+
+/* Keep the profile below the outlet, including when staff tools are present. */
+.user-menu.revamped .menu-tabs-container:has(.cj-appearance-rail) {
+  flex: none;
+
+  .top-tabs {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+  }
+
+  .bottom-tabs {
+    display: contents;
+
+    .user-menu-tab {
+      border-top: 1px solid var(--content-border-color);
+    }
+  }
+
+  #user-menu-button-profile {
+    order: 1;
+    border: 0;
+  }
+
+  @include viewport.until(sm) {
+    width: 52px;
+
+    .user-menu-tab {
+      min-height: 44px;
+      height: 58px;
+      box-sizing: border-box;
+      padding: 0;
+    }
+  }
+}
+
+.user-menu .cj-appearance-rail {
+  position: relative;
+  flex: none;
+  min-width: 0;
+  margin: auto 0 0;
+  padding: 4px 0;
+  border: 0;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset-block: 6px;
+    inset-inline-start: 50%;
+    transform: translateX(-50%);
+    width: 32px;
+    border-radius: 16px;
+    background: var(--cj-control);
+  }
+
+  label {
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: 36px;
+    margin: 0;
+    cursor: pointer;
+  }
+
+  input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .d-icon {
+    box-sizing: content-box;
+    width: 16px;
+    height: 16px;
+    padding: 6px;
+    border-radius: 50%;
+    color: var(--primary-medium);
+  }
+
+  label:hover .d-icon {
+    color: var(--primary);
+  }
+
+  input:checked + .d-icon {
+    color: var(--cj-appearance-icon);
+    background: var(--cj-appearance-selected);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 10%);
+  }
+
+  input:focus-visible + .d-icon {
+    outline: 2px solid var(--cj-action);
+  }
+}
