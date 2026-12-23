@@ -20,6 +20,7 @@ const TabLinks = <template>
       <a
         {{on "click" (fn @select link)}}
         href={{link.href}}
+        data-handoff={{link.handoff}}
         class={{if link.login "raw-link"}}
         rel={{if link.login "nofollow"}}
         data-tab={{link.key}}
@@ -27,8 +28,18 @@ const TabLinks = <template>
       >
         <span class="cj-tab-icon">
           <svg aria-hidden="true"><use
-              href={{concat "#cj-" link.icon (if active "-fill" "")}}
+              href={{concat "#cj-" link.icon}}
             ></use></svg>
+          <svg aria-hidden="true" viewBox="0 0 256 256">
+            {{#each link.parts as |part|}}
+              <use
+                class={{concat "tab-" part}}
+                href={{concat "#cj-" link.icon "-" part}}
+              ></use>
+            {{else}}
+              <use href={{concat "#cj-" link.icon "-fill"}}></use>
+            {{/each}}
+          </svg>
           {{#if link.unread}}<ChatUnreadIndicator />{{/if}}
         </span>
         {{i18n (themePrefix (concat "header_nav." link.key))}}
@@ -90,27 +101,32 @@ export default class CjTabBar extends Component {
     const product = this.product;
     const user = this.currentUser?.username;
     const links = [
-      { key: "home", href: `${product}/`, icon: "house" },
+      { key: "home", handoff: true, href: `${product}/`, icon: "house" },
       {
         key: "forum",
         section: "main",
         href: getURL("/latest"),
         icon: "users-three",
+        parts: ["left", "right", "center"],
       },
       {
         key: "plays",
+        handoff: Boolean(user),
         href: user
           ? `${product}/plays`
           : `${product}/api/auth/login?returnPath=%2Fplays`,
         icon: "play-circle",
+        parts: ["base", "play"],
         login: !user,
       },
       {
         key: "lists",
+        handoff: true,
         href: user
           ? `${product}/u/${encodeURIComponent(user)}/lists`
           : `${product}/lists`,
         icon: "list-star",
+        parts: ["base", "star"],
       },
     ];
     if (this.siteSettings.chat_enabled) {
@@ -119,6 +135,7 @@ export default class CjTabBar extends Component {
         section: "chat",
         href: getURL("/chat"),
         icon: "chats-circle",
+        parts: ["back", "front"],
         unread: Boolean(user && ChatUnreadIndicator),
       });
     }
@@ -165,6 +182,7 @@ export default class CjTabBar extends Component {
   @action
   setup() {
     window.navigation?.addEventListener("navigate", this.navigate);
+    document.dispatchEvent(new Event("tab-bar:ready"));
   }
 
   @action

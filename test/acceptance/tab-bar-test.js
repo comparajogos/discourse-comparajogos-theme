@@ -24,6 +24,8 @@ acceptance("Compara Jogos mobile navigation", function (needs) {
       .hasAttribute("href", `${product}/api/auth/login?returnPath=%2Fplays`)
       .hasClass("raw-link");
     assert.dom(link("lists")).hasAttribute("href", `${product}/lists`);
+    assert.dom(link("lists")).hasAttribute("data-handoff");
+    assert.dom(link("forum")).doesNotHaveAttribute("data-handoff");
     assert.dom(link("chat")).hasAttribute("href", getURL("/chat"));
   });
 
@@ -36,9 +38,10 @@ acceptance("Compara Jogos mobile navigation", function (needs) {
       await visit(path);
       assert.dom(`${bar} [aria-current]`).exists({ count: 1 });
       assert.dom(link("forum")).hasAttribute("aria-current", "page");
+      assert.dom(`${link("forum")} .cj-tab-icon > svg`).exists({ count: 2 });
       assert
-        .dom(`${link("forum")} use`)
-        .hasAttribute("href", "#cj-users-three-fill");
+        .dom(`${link("forum")} .tab-center`)
+        .hasAttribute("href", "#cj-users-three-center");
     }
   });
 
