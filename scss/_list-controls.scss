@@ -244,6 +244,17 @@ $filter-glyphs: (
  * 20px square for any route the map does not name — `discovery.category`, for
  * one, which is what a category's default list actually is. */
 
+/* Reserve the icon until the router identifies the selected filter. */
+body:not([data-cj-filter])
+  .nav-pills
+  .list-control-toggle-link-trigger::before {
+  content: "";
+  flex: none;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  visibility: hidden;
+}
+
 @each $filter, $glyph in $filter-glyphs {
   .nav-pills > li.nav-item_#{$filter} > a::before,
   .dropdown-menu > li.nav-item_#{$filter} > a::before,

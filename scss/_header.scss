@@ -21,10 +21,10 @@
    * floating search banner nests its own .search-banner-inner.wrap. */
 
   &.d-header > .wrap {
-    /* The client's `w-[calc(100%-5rem)] max-w-340`. The cap is its own value:
+    /* The client caps the shell at 85rem:
      * --d-max-width is the 90rem outer frame, and the percentage resolves
      * against the full-width .d-header. */
-    width: calc(100% - 5rem);
+    width: calc(100% - 2 * var(--cj-header-gutter));
     max-width: 85rem;
     margin-inline: auto;
 
@@ -41,7 +41,7 @@
   .contents {
     position: relative;
     display: flex;
-    gap: var(--space-6);
+    gap: var(--cj-header-gap);
     align-items: center;
     min-height: inherit;
   }
@@ -77,15 +77,19 @@
 
   .before-header-panel-outlet {
     order: 3;
-    flex: 0 1 auto;
-    min-width: 0;
+    flex: none;
   }
 
   /* Placement only — the field's appearance is _header-search.scss. */
   .floating-search-input-wrapper {
     order: 4;
-    flex: 1 1 18rem;
-    min-width: 10rem;
+    justify-content: flex-end;
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .floating-search-input {
+    max-width: var(--cj-header-search-max-width);
   }
 
   .panel {
@@ -112,7 +116,7 @@
 
   #site-logo {
     width: auto;
-    max-width: 10rem;
+    max-width: var(--cj-header-logo-max);
     height: 2.5rem;
     object-fit: contain;
     object-position: left center;
@@ -189,14 +193,17 @@
 
 @include viewport.from(sm) {
   .d-header {
-    /* React's flexible nav track ends about 20px later than Discourse's
-     * content-sized outlet. Reserve that difference before the field so its
-     * leading and trailing edges agree at both intermediate and wide desktop
-     * widths. Keep the correction tied to the product nav; the base Discourse
-     * header can still render without that optional integration. */
+    /* Narrow desktop mounts the field alongside the links in one outlet. */
+    .before-header-panel-outlet:has(.cj-header-search) {
+      flex: 1 1 0;
+      min-width: 0;
+      gap: var(--cj-header-gap);
 
-    .contents:has(.cj-header-nav) .floating-search-input-wrapper {
-      margin-inline-start: var(--cj-header-nav-search-offset);
+      .cj-header-search {
+        order: 1;
+        flex: 1 1 0;
+        min-width: 0;
+      }
     }
 
     .panel .d-header-icons {
@@ -221,7 +228,7 @@
  * (`top: max(0, 24 - scrollY)`), squaring its top corners when it lands. No
  * scroll listener; degrades to a permanently floating shell. */
 
-@include viewport.from(md) {
+@include viewport.from(sm) {
   @supports (animation-timeline: scroll()) {
     @media (prefers-reduced-motion: no-preference) {
       :root,
@@ -231,11 +238,17 @@
         --cj-sticky-header-offset: var(--cj-header-shell-height);
       }
 
+      /* Let sticky positioning consume the inset as the document scrolls.
+       * An inactive scroll timeline must never translate a short page. */
+
+      .d-header-wrap {
+        top: -1.5rem;
+      }
+
       .d-header > .wrap {
         animation: cj-header-dock linear both;
         animation-range: 0 1.5rem;
         animation-timeline: scroll();
-        will-change: transform;
       }
     }
   }
@@ -245,56 +258,46 @@
   to {
     border-start-start-radius: 0;
     border-start-end-radius: 0;
-    transform: translateY(-1.5rem);
   }
 }
 
-/* Core's sub-`sm` `height: 3.66em` resolves fractionally. Pin the mobile box to
- * the shared 58px token instead: React's 42px account control drives `py-2` to
- * that rendered height. */
+@include viewport.until(md) {
+  .d-header.d-header > .wrap {
+    padding-inline: var(--space-3);
+  }
+}
+
+@include viewport.between(sm, md) {
+  /* Show only the leading dice mark in the compact 40px logo slot. */
+  .d-header #site-logo {
+    width: 2.5rem;
+    object-fit: cover;
+  }
+}
 
 @include viewport.until(sm) {
   .d-header {
     height: var(--cj-header-height);
-
-    /* Mobile is the only surface where core's fractional content metrics drift
-     * from React. Keep desktop content-driven, where its geometry is correct. */
+    padding-block-start: 0;
+    background: var(--cj-header);
 
     &.d-header > .wrap {
       block-size: var(--cj-header-shell-height);
+      margin-block-start: 0;
     }
 
     .contents {
       block-size: 100%;
       min-height: 0;
     }
+
+    #site-logo {
+      max-width: min(100%, var(--cj-header-logo-max));
+    }
   }
 }
 
 @include viewport.until(md) {
-  .d-header {
-    padding-block-start: 0;
-    background: var(--cj-header);
-
-    /* Flush, edge to edge, square: the client's `sticky sm:top-6` and
-     * `rounded-3xl` are both above-`sm` only. */
-
-    &.d-header > .wrap {
-      width: 100%;
-      max-width: none;
-      margin-block-start: 0;
-      min-height: var(--cj-header-shell-height);
-      padding-inline: var(--space-3);
-      border-radius: var(--cj-radius-shell);
-    }
-
-    /* The client keeps `h-10 max-w-40` at every width. */
-    #site-logo {
-      max-width: 10rem;
-      height: 2.5rem;
-    }
-  }
-
   /* The docked topic title. Core sizes both rows at 16px, which crowds the 56px
    * shell and lets the tag row wrap. Core hides the trailing icons in this state
    * (.extra-info-wrapper ~ .panel), so the title owns the row. */
@@ -322,9 +325,5 @@
       font-size: var(--font-down-2-rem);
       white-space: nowrap;
     }
-  }
-
-  .cj-header-nav {
-    display: none;
   }
 }

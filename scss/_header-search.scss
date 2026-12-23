@@ -248,20 +248,12 @@
  * is no state to hold; without :has() the field simply stays expanded. */
 
 @if $mobile_header_search == "true" {
+  .d-header .contents:has(.cj-header-search) .search-dropdown {
+    display: none;
+  }
+
   @include viewport.until(sm) {
-    /* Two doors, one room: core's mobile search icon opens a floating panel to
-     * the same place. */
-
-    .d-header .header-dropdown-toggle.search-dropdown {
-      display: none;
-    }
-
     .d-header {
-      /* The client's row has no gap below `sm` (`sm:gap-6`). */
-      .contents {
-        gap: 0;
-      }
-
       /* .panel carries an auto margin too, and two of them split the free space,
        * floating the button 28px short of the controls. */
 
@@ -286,6 +278,12 @@
         .home-logo-wrapper-outlet {
           flex: 1 1 0;
           min-width: 2.5rem;
+
+          .title,
+          .title > a {
+            min-width: 0;
+            max-width: 100%;
+          }
         }
 
         .before-header-panel-outlet {

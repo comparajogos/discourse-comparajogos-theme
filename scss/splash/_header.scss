@@ -1,17 +1,16 @@
-@use "lib/viewport";
-
 /* ---------------------------------------------------------------- header -- */
 .cj-splash__header {
   flex: none;
   box-sizing: border-box;
   height: var(--cj-header-height);
   padding-block-start: var(--space-6);
+  padding-inline: var(--cj-header-gutter);
 }
 
 .cj-splash__shell {
   display: flex;
   align-items: center;
-  gap: var(--space-6);
+  gap: var(--cj-header-gap);
   height: var(--cj-header-shell-height);
   padding-inline: var(--space-4);
   border-radius: var(--cj-radius-shell);
@@ -31,7 +30,6 @@
 
 .cj-splash__market-caret {
   order: 2;
-  display: none;
   flex: none;
   width: var(--cj-header-market-caret-size);
   height: var(--cj-header-market-caret-size);
@@ -47,7 +45,7 @@
 .cj-splash__logo {
   flex: none;
   width: auto;
-  max-width: 10rem;
+  max-width: var(--cj-header-logo-max);
   height: 2.5rem;
   aspect-ratio: var(--cj-wordmark-aspect-ratio);
   object-fit: contain;
@@ -75,15 +73,11 @@
   }
 }
 
-/* Core's before-header-panel outlet pads the leading edge only, so the search
- * field starts one --space-6 gap past the last nav item, not past a trailing
- * pad as well. */
-
 .cj-splash__nav {
   display: flex;
   flex: none;
   align-items: center;
-  padding-inline-start: var(--space-2);
+  padding-inline-start: var(--cj-header-logo-gap);
 }
 
 .cj-splash__nav-item {
@@ -91,7 +85,8 @@
   align-items: center;
   gap: var(--space-2);
   height: 2.5rem;
-  padding-inline: var(--space-4);
+  padding-inline: var(--cj-header-nav-padding);
+  white-space: nowrap;
   color: var(--header_primary);
   font-size: var(--cj-text-sm-size);
   font-weight: 400;
@@ -104,6 +99,10 @@
 
 .cj-splash__lists::after {
   content: var(--cj-splash-lists);
+}
+
+html.anon .cj-splash__plays {
+  opacity: 0.5;
 }
 
 .cj-splash__plays::after {
@@ -121,20 +120,11 @@
 
 .cj-splash__search {
   display: flex;
-  flex: 1 1 18rem;
-  min-width: 10rem;
+  flex: 1 1 0;
+  min-width: 0;
   height: 2.5rem;
 }
 
-@include viewport.from(sm) {
-  @if $show_header_nav == "true" {
-    .cj-splash__search {
-      margin-inline-start: var(--cj-header-nav-search-offset);
-    }
-  }
-}
-
-/* Core flexes the search slot while capping the pill inside it. */
 .cj-splash__search-control {
   display: flex;
   align-items: center;
@@ -162,6 +152,8 @@
 
   &::after {
     content: var(--cj-splash-search);
+    overflow: hidden;
+    white-space: nowrap;
   }
 }
 
@@ -183,11 +175,12 @@
   box-sizing: border-box;
   height: 2.5rem;
   padding-inline: var(--space-5);
-  border: 1px solid transparent;
+  border: 0;
   border-radius: var(--cj-radius-pill);
   color: #fff;
   background: var(--cj-brand);
-  font-size: var(--font-down-1);
+  font-size: 0.875rem;
+  line-height: 1rem;
   font-weight: 600;
 
   > .cj-splash__icon {
@@ -226,12 +219,10 @@ html:not(.anon) .cj-splash__log-in {
 
 /* Match the hydrated signed-in control's 40px button plus 1px outer margin on
  * each side so the search width stays stable through the handoff. */
-@include viewport.from(md) {
-  html:not(.anon) .cj-splash__auth {
-    justify-content: flex-end;
-    box-sizing: border-box;
-    width: calc(var(--cj-header-account-size) + 2px);
-    height: calc(var(--cj-header-account-size) + 2px);
-    padding-inline-end: 0;
-  }
+
+html:not(.anon) .cj-splash__auth {
+  justify-content: center;
+  box-sizing: border-box;
+  width: calc(var(--cj-header-account-size) + 2px);
+  height: calc(var(--cj-header-account-size) + 2px);
 }
