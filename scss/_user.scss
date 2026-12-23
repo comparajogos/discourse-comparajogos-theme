@@ -669,10 +669,6 @@ body.cj-unified-profile-shell {
 }
 
 /* Mobile signup */
-.mobile-view .signup-body.passwordless-signup {
-  padding-top: 1rem;
-}
-
 .mobile-view .signup-body #create-account-title:has(~ .code-login-form__email-step) {
   display: block;
   padding: 0;
