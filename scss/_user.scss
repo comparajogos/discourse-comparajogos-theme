@@ -669,7 +669,9 @@ body.cj-unified-profile-shell {
 }
 
 /* Mobile signup */
-.mobile-view .signup-body #create-account-title:has(~ .code-login-form__email-step) {
+.mobile-view
+  .signup-body
+  #create-account-title:has(~ .code-login-form__email-step) {
   display: block;
   padding: 0;
   margin: 0 0 -0.5rem;
