@@ -64,12 +64,12 @@
  * explicit preference. Only automatic mode follows the device. */
 
 @if $splash_logo_dark != "" {
-  head:has(> link.dark-scheme[media="all"]) + body .cj-splash__logo {
+  :root:has(link.dark-scheme[media="all"]) .cj-splash__logo {
     content: url("#{$splash_logo_dark}");
   }
 
   @media (prefers-color-scheme: dark) {
-    head:has(> link.dark-scheme:not([media="none"])) + body .cj-splash__logo {
+    :root:has(link.dark-scheme:not([media="none"])) .cj-splash__logo {
       content: url("#{$splash_logo_dark}");
     }
   }
