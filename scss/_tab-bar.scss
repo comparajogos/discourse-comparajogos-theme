@@ -105,6 +105,30 @@
         --mobile-tab-bar-bottom-inset: #{$clearance};
       }
 
+      /* Give plugin actions the same footprint as the floating toolbar's
+       * built-in icons. The counter and back button have their own layouts. */
+
+      .with-topic-progress
+        #topic-progress-wrapper
+        .btn-icon:where(:not(#topic-progress, .progress-back)) {
+        width: var(--mobile-tab-bar-item-size);
+        height: var(--mobile-tab-bar-item-size);
+        padding: 0;
+        border: 0;
+        border-radius: var(--d-button-border-radius);
+        background: transparent;
+        color: var(--cj-tab-muted);
+
+        .d-icon {
+          color: currentcolor;
+        }
+
+        &:is(:active, :focus-visible, [aria-expanded="true"]) {
+          background: var(--cj-control);
+          color: var(--cj-tab-active);
+        }
+      }
+
       .navigation-controls {
         inset-block-end: calc(
           var(--mobile-tab-bar-current-height) + var(--space-3)
