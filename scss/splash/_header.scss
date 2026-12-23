@@ -60,14 +60,16 @@
   display: none;
 }
 
-/* KNOWN LIMITATION: follows the OS, not the scheme Discourse served, so a
- * cookie-forced scheme gets the wrong logo until boot. A per-scheme *image*
- * needs color_definitions, where `dark-light-choose()` on a string evaluates to
- * null and Sass drops the declaration — no logo at all, which is worse. */
+/* Discourse sets the dark stylesheet's media to "all" or "none" for an
+ * explicit preference. Only automatic mode follows the device. */
 
 @if $splash_logo_dark != "" {
+  head:has(> link.dark-scheme[media="all"]) + body .cj-splash__logo {
+    content: url("#{$splash_logo_dark}");
+  }
+
   @media (prefers-color-scheme: dark) {
-    .cj-splash__logo {
+    head:has(> link.dark-scheme:not([media="none"])) + body .cj-splash__logo {
       content: url("#{$splash_logo_dark}");
     }
   }
