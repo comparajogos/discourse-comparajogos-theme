@@ -36,8 +36,9 @@ $height: 3.5rem;
         color: var(--cj-mobile-nav-foreground);
       }
 
-      .icon svg {
-        translate: 0 1px;
+      .icon {
+        /* Exclude inline baseline space so the icon and label match the splash. */
+        display: flex;
       }
 
       .title {
