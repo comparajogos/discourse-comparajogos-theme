@@ -69,7 +69,7 @@
         "headerSoft": "oklch(21% 0.006 285.885deg)",
         "mobileNavForeground": "oklch(87.2% 0.01 258.338deg)",
         "tabMuted": "#adb5c3",
-        "tabActive": "#73a5ff",
+        "tabActive": "#fafafa",
         "appearanceIcon": "#74d4ff",
         "appearanceSelected": "#152e3c",
         "scrollbarThumb": "rgb(255 255 255 / 20%)",
