@@ -4,7 +4,8 @@
 
 /* Skip the greetings, but keep the headings for code verification steps. */
 .login-fullpage .login-welcome-header,
-.signup-fullpage .login-welcome-header:not(.code-login-form *) {
+.signup-fullpage .login-welcome-header:not(.code-login-form *),
+.signup-fullpage .login-welcome-header:has(~ .code-login-form__email-step) {
   display: contents;
 
   .login-title {
