@@ -89,7 +89,11 @@ function colorDefinitions() {
       ${dark.product.headerSoft}
     )};
 
-  /* React NavigationBar: text-brand light, text-gray-300 dark */
+  /* Mobile navigation shared with React */
+  --cj-tab-muted: #{dark-light-choose(${light.product.tabMuted}, ${dark.product.tabMuted})};
+  --cj-tab-active: #{dark-light-choose(${light.product.tabActive}, ${dark.product.tabActive})};
+
+  /* Chat navigation */
   --cj-mobile-nav-foreground: #{dark-light-choose(
       ${light.product.mobileNavForeground},
       ${dark.product.mobileNavForeground}

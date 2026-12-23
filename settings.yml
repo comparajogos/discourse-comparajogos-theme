@@ -39,8 +39,8 @@ media_list_tags:
 show_mobile_tab_bar:
   default: true
   description:
-    en: "Style and reserve first-paint space for the Compara Jogos mobile tab-bar component. Disable when that component is not installed."
-    pt_BR: "Estiliza e reserva espaço inicial para o componente da barra móvel do Compara Jogos. Desative quando o componente não estiver instalado."
+    en: "Show the built-in mobile navigation and its loading placeholder."
+    pt_BR: "Exibe a navegação móvel integrada durante e após o carregamento."
 
 show_category_rail_skeleton:
   default: false

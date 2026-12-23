@@ -6,6 +6,8 @@ en:
     review: "Review"
     submit_review: "Submit review"
   header_nav:
+    mobile_label: "Main navigation"
+    home: "Home"
     label: "Compara Jogos"
     forum: "Forum"
     lists: "Lists"

@@ -6,6 +6,8 @@ pt_BR:
     review: "Avaliar"
     submit_review: "Enviar avaliação"
   header_nav:
+    mobile_label: "Navegação principal"
+    home: "Início"
     label: "Compara Jogos"
     forum: "Fórum"
     lists: "Listas"

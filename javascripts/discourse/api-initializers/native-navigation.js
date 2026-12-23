@@ -1,0 +1,44 @@
+import { apiInitializer } from "discourse/lib/api";
+import getURL, { withoutPrefix } from "discourse/lib/get-url";
+
+export default apiInitializer((api) => {
+  if (!document.documentElement.hasAttribute("data-native-shell")) {
+    return;
+  }
+
+  const router = api.container.lookup("service:router");
+  let pending;
+  window.addEventListener("native:navigate", (event) => {
+    if (
+      event.defaultPrevented ||
+      typeof event.detail !== "string" ||
+      !event.detail.startsWith(location.origin + "/")
+    ) {
+      return;
+    }
+    const url = new URL(event.detail);
+    const current = url.href === location.href;
+    if (current && !pending) {
+      event.preventDefault();
+      return;
+    }
+    const { pathname, search, hash } = url;
+    // Leave anchors and non-page destinations to normal document navigation.
+    if (
+      hash ||
+      !pathname.startsWith(getURL("/")) ||
+      !/^\/(t|chat|latest|c|tag|g|u)(\/|$)/.test(withoutPrefix(pathname))
+    ) {
+      return;
+    }
+    event.preventDefault();
+    // Chat and profile routes redirect before their content is ready.
+    const transition = router.transitionTo(withoutPrefix(pathname) + search);
+    pending = transition;
+    event.transition = transition.followRedirects().finally(() => {
+      if (pending === transition) {
+        pending = null;
+      }
+    });
+  });
+});

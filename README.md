@@ -31,17 +31,25 @@ on the site, the theme leaves it alone and admin stays the source of truth.
 Optional Compara Jogos components are deliberately not bundled into the base;
 validate the base first, then enable the remaining production component set one
 at a time.
-When installing the Category Carousel or mobile Tab Bar, enable the matching
-theme setting as well. Those switches let the first-paint shell reserve the
-component's space without making the standalone base theme promise UI that is
-not installed.
+
+Enable the category rail skeleton only when the Category Carousel is installed.
+
+The theme owns the mobile tab bar. Set `product_url` to the catalog origin and
+enable `show_mobile_tab_bar`. The forum and Chat links use Discourse's mount
+point. Members open their own lists and guests open public lists. The guest
+Plays login requires the forum and catalog to share an origin.
+
+When upgrading, update the theme first and then detach the standalone
+Discourse Tab Bar component from this theme. The built-in bar hides the old
+one during the transition. The built-in bar ignores the old tab strings and
+icon settings. To roll back, reattach the old component before reverting the theme.
 
 The theme styles the existing `.cj-header-nav` integration when present. The
 underlying Discourse header and navigation still work without it.
 
-Cross-product navigation lives in the header, not in a sidebar card, so there
-is exactly one door between the forum and the catalog. Discourse 3.6.0.beta1 or
-newer is required for the ui-kit imports the topic feed row uses.
+Desktop navigation lives in the header. On mobile, the header keeps the market
+link and the bottom bar handles the other destinations. The topic feed row
+requires Discourse 3.6.0.beta1 or newer for its ui-kit imports.
 
 **Uninstall `discourse-tag-game-card`.** Its mention card now ships here; with
 both installed a `#tag` mention opens two cards.

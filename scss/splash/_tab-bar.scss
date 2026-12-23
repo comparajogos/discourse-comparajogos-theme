@@ -1,23 +1,19 @@
 @use "lib/viewport";
 
-/* ------------------------------------------------------ mobile tab bar -- */
-.cj-splash__tab-bar {
-  display: none;
-}
-
-@if $show_mobile_tab_bar == "true" {
+@if $show_mobile_tab_bar == "true" and $product_url != "" {
   @include viewport.until(sm) {
     /* Guests have the same mobile bar as members. Full-page Chat supplies
      * its own footer instead. */
 
-    .cj-splash__tab-bar {
-      z-index: 3;
-      inset-inline: 0;
-      display: flex;
-      color: var(--cj-mobile-nav-foreground);
-      background: var(--cj-panel);
+    #cj-splash {
+      --cj-mobile-tab-bar-clearance: var(--cj-mobile-nav-height);
     }
 
+    .cj-splash__tab-bar {
+      z-index: 3;
+    }
+
+    html:not(:has(head link[data-plugin-name="chat"])) .cj-splash__chat,
     body:has(
         > noscript:is(
             [data-path="/chat"],
@@ -26,32 +22,8 @@
             [data-path^="/f/chat/"]
           )
       )
-      .cj-splash__tab-bar {
+      :is(.cj-splash__tab-bar, .cj-splash__sidebar-toggle) {
       display: none;
-    }
-
-    .cj-splash__tab-bar-item {
-      display: flex;
-      flex: 1 1 20%;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      min-width: 0;
-      font-size: var(--cj-text-xs-size);
-      font-weight: 400;
-      line-height: var(--cj-text-xs-line-height);
-      letter-spacing: 0.4px;
-
-      &::after {
-        margin-block-start: var(--space-1);
-      }
-    }
-
-    .cj-splash__tab-bar-icon {
-      flex: none;
-      width: 1.5rem;
-      height: 1.5rem;
-      fill: currentcolor;
     }
 
     .cj-splash__home::after {

@@ -52,7 +52,11 @@
       oklch(21% 0.006 285.885deg)
     )};
 
-  /* React NavigationBar: text-brand light, text-gray-300 dark */
+  /* Mobile navigation shared with React */
+  --cj-tab-muted: #{dark-light-choose(#6b7280, #adb5c3)};
+  --cj-tab-active: #{dark-light-choose(#205ee8, #73a5ff)};
+
+  /* Chat navigation */
   --cj-mobile-nav-foreground: #{dark-light-choose(
       #2364d8,
       oklch(87.2% 0.01 258.338deg)

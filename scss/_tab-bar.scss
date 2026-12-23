@@ -1,132 +1,154 @@
 @use "lib/viewport";
 
-/* The separate discourse-tab-bar-theme component, which gives the forum the
- * client's bottom navigation. Additive — inert when the component is absent. */
-
-/* The bar's own height, used by anything that has to clear it. */
-$height: 3.5rem;
-
 :root {
-  --cj-mobile-nav-height: #{$height};
+  --cj-mobile-nav-height: 3.5rem;
 }
 
-@if $show_mobile_tab_bar == "true" {
-  html:has(.d-tab-bar) {
-    --cj-mobile-tab-bar-clearance: var(--cj-mobile-nav-height);
-  }
+.cj-tab-bar,
+.cj-splash__tab-bar {
+  display: none;
+}
 
-  /* Match React's fixed content row. The home indicator adds space below
-   * the row, including while the loading shell is still on screen. */
+@if $show_mobile_tab_bar == "true" and $product_url != "" {
+  @include viewport.until(sm) {
+    $height: var(--cj-mobile-nav-height);
+    $clearance: calc(#{$height} + env(safe-area-inset-bottom, 0px));
 
-  html body .d-tab-bar,
-  .cj-splash__tab-bar {
-    position: fixed;
-    bottom: 0;
-    box-sizing: content-box;
-    height: var(--cj-mobile-nav-height);
-    padding-bottom: env(safe-area-inset-bottom, 0);
-  }
+    .cj-tab-bar,
+    .cj-splash__tab-bar {
+      position: fixed;
+      inset-inline: 0;
+      bottom: 0;
+      display: flex;
+      box-sizing: content-box;
+      height: $height;
+      padding-bottom: env(safe-area-inset-bottom, 0);
+      background: var(--cj-panel);
+    }
 
-  /* The component declares the active colour with the same three-class
-   * specificity and component compilation order is not a product contract.
-   * Anchor the override to the document shell so foreground selection remains
-   * fill-only without reaching for !important. */
+    .cj-tab-bar > a,
+    .cj-splash__tab-bar-item {
+      display: flex;
+      flex: 1 1 0;
+      flex-direction: column;
+      gap: var(--space-1);
+      align-items: center;
+      justify-content: center;
+      min-width: 0;
+      color: var(--cj-tab-muted);
+      font-size: var(--cj-text-xs-size);
+      font-weight: 400;
+      line-height: var(--cj-text-xs-line-height);
+      letter-spacing: 0.4px;
+      text-decoration: none;
 
-  html body .d-tab-bar {
-    background: var(--cj-panel);
-    border-block-start: 0;
-    box-shadow: none;
-
-    .tab {
-      color: var(--cj-mobile-nav-foreground);
-
-      &.active {
-        /* Match the client and header navigation: the configured filled glyph
-         * identifies the current app without introducing an accent color. */
-        color: var(--cj-mobile-nav-foreground);
+      &[aria-current],
+      &.is-active {
+        color: var(--cj-tab-active);
       }
+    }
 
-      .icon {
-        /* Exclude inline baseline space so the icon and label match the splash. */
-        display: flex;
-      }
+    .cj-tab-icon svg,
+    .cj-splash__tab-bar-icon {
+      flex: none;
+      width: 1.5rem;
+      height: 1.5rem;
+      fill: currentcolor;
+    }
 
-      .title {
-        margin-block-start: var(--space-1);
-        font-size: var(--cj-text-xs-size);
-        font-weight: 400;
-        line-height: var(--cj-text-xs-line-height);
-        letter-spacing: 0.4px;
-      }
+    .cj-tab-icon {
+      position: relative;
+      display: flex;
+      pointer-events: none;
 
-      /* Match the client's compact unread dot: its 2px ring touches the
-       * Phosphor glyph, while the blue center remains visually separate. */
-
-      &.tab-chat .icon .chat-channel-unread-indicator:not(.-urgent) {
+      .chat-channel-unread-indicator {
+        position: absolute;
         top: -0.125rem;
         right: -0.75rem;
-        width: 0.625rem;
-        height: 0.625rem;
-        border-width: 0.125rem;
+        border: 2px solid var(--cj-panel);
+
+        &:not(.-urgent) {
+          width: 0.625rem;
+          height: 0.625rem;
+        }
       }
     }
-  }
 
-  /* The bar is the primary navigation on mobile, so it does not hide on scroll
-   * the way the component defaults to. */
+    @media (prefers-reduced-motion: no-preference) {
+      .cj-tab-icon,
+      .cj-splash__tab-bar-icon {
+        scale: 0.94;
+        transition: scale 175ms linear(0, 2.8 48%, 1);
+      }
 
-  body.tab-bar-hidden .d-tab-bar {
-    bottom: 0;
-  }
+      [aria-current] > .cj-tab-icon,
+      .is-active > .cj-splash__tab-bar-icon {
+        scale: 1.04;
+        transition: scale 300ms linear(0, 2.7 38%, 0.45 74%, 1);
+      }
 
-  @include viewport.until(md) {
-    body:has(.d-tab-bar) #main-outlet {
-      padding-block-end: calc($height + env(safe-area-inset-bottom, 0px));
+      a:active > .cj-tab-icon {
+        transform: scale(0.86);
+      }
     }
 
-    /* The bar owns the safe area. The component's draft margin and core's
-     * mobile draft/saving padding would otherwise count that inset again,
-     * leaving a gap below the draft or an empty strip inside it. */
-
-    body:has(.d-tab-bar) #reply-control:is(.draft, .saving) {
-      bottom: calc($height + env(safe-area-inset-bottom, 0px));
-      margin-block-end: 0;
-      padding-block-end: 0;
+    .cj-tab-bar {
+      z-index: z("dropdown") - 1;
     }
 
-    body:has(.d-tab-bar) .with-topic-progress {
-      bottom: calc(
-        $height + env(safe-area-inset-bottom, 0px) + var(--composer-height, 0px)
-      );
+    /* Prevent duplicate navigation while an old component is still attached. */
+    body:has(.cj-tab-bar) .d-tab-bar,
+    html:not(.footer-nav-ipad) body:has(.cj-tab-bar) .footer-nav,
+    .has-full-page-chat .cj-tab-bar {
+      display: none;
     }
 
-    body:has(.d-tab-bar)
+    html:not(.has-full-page-chat):has(.cj-tab-bar) {
+      --cj-mobile-tab-bar-clearance: #{$height};
+
+      #main-outlet {
+        margin-block-end: 0;
+        padding-block-end: $clearance;
+      }
+
+      #reply-control:is(.draft, .saving) {
+        bottom: $clearance;
+        margin-block-end: 0;
+        padding-block-end: 0;
+      }
+
+      .with-topic-progress {
+        bottom: calc(#{$clearance} + var(--composer-height, 0px));
+      }
+
       .ai-bot-docked-composer:not(.docked-composer--keyboard-open) {
-      bottom: calc($height + env(safe-area-inset-bottom, 0px));
-      padding-bottom: 0.5em;
-    }
+        bottom: $clearance;
+        padding-bottom: 0.5em;
+      }
 
-    body:has(.d-tab-bar) .navigation-controls {
-      inset-block-end: calc(
-        $height + var(--space-3) + env(safe-area-inset-bottom, 0px)
-      );
-    }
+      .navigation-controls {
+        inset-block-end: calc(#{$clearance} + var(--space-3));
+      }
 
-    html:not(.anon):has(.d-tab-bar) {
       .d-toc-toggle {
         margin-block-end: $height;
       }
 
-      .posts-filtered-notice {
-        bottom: $height;
+      .posts-filtered-notice,
+      #topic-progress-wrapper:not(.docked) {
+        bottom: $clearance;
       }
     }
 
-    /* Full-page chat sizes itself to the viewport, so the bar's clearance would
-     * push its composer off-screen. */
+    html.has-full-page-chat:has(.cj-tab-bar) {
+      #main-outlet {
+        margin-block-end: 0;
+        padding-block-end: 0;
+      }
 
-    html.has-full-page-chat #main-outlet {
-      padding-block-end: 0;
+      .c-footer {
+        padding-bottom: env(safe-area-inset-bottom, 0);
+      }
     }
   }
 }
