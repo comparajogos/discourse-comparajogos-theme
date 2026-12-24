@@ -11,16 +11,7 @@
       z-index: 3;
     }
 
-    html:not(:has(head link[data-plugin-name="chat"])) .cj-splash__chat,
-    body:has(
-        > noscript:is(
-            [data-path="/chat"],
-            [data-path^="/chat/"],
-            [data-path="/f/chat"],
-            [data-path^="/f/chat/"]
-          )
-      )
-      .cj-splash__sidebar-toggle {
+    html:not(:has(head link[data-plugin-name="chat"])) .cj-splash__chat {
       display: none;
     }
 

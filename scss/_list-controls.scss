@@ -2,8 +2,6 @@
 @use "sass:string";
 @use "lib/viewport";
 
-$category-rail-sticky-height: 4.5rem;
-
 /* The row above the topic list, and the sheet its collapsed form opens.
  *
  * Below `md` core collapses the nav pills into one trigger that opens a float-kit
@@ -34,12 +32,16 @@ $category-rail-sticky-height: 4.5rem;
   background: var(--cj-background);
 }
 
+#main-outlet {
+  --cj-category-rail-height: 4.5rem;
+}
+
 #main-outlet > .cj-category-carousel {
   position: sticky;
   z-index: z("base") + 1;
   inset-block-start: var(--cj-sticky-header-offset);
   box-sizing: border-box;
-  block-size: $category-rail-sticky-height;
+  block-size: var(--cj-category-rail-height);
   margin-block: 0;
   padding-block: var(--space-1);
   background: var(--cj-background);
@@ -47,7 +49,7 @@ $category-rail-sticky-height: 4.5rem;
 
 #main-outlet:has(> .cj-category-carousel) > .list-controls {
   inset-block-start: calc(
-    var(--cj-sticky-header-offset) + $category-rail-sticky-height
+    var(--cj-sticky-header-offset) + var(--cj-category-rail-height)
   );
 }
 
@@ -61,6 +63,21 @@ $category-rail-sticky-height: 4.5rem;
   #main-outlet > .cj-category-carousel {
     margin-inline: calc(var(--d-wrap-padding-x) * -1);
     padding-inline: var(--d-wrap-padding-x);
+  }
+
+  /* The tag filter joins the rail here. A tag inside a category takes a line
+   * of its own below the description. */
+
+  #main-outlet:has(> .cj-category-carousel .cj-tag-filter) {
+    --cj-category-rail-height: 5.5rem;
+  }
+
+  #main-outlet:has(
+    > .cj-category-carousel
+      .is-tag-selected
+      > .cj-category-carousel__description
+  ) {
+    --cj-category-rail-height: 7rem;
   }
 
   .list-controls {
@@ -274,6 +291,23 @@ body:not([data-cj-filter])
 @include viewport.until(sm) {
   html:has(.cj-tab-bar--docked) {
     /* The footer keeps the same nav-item classes and Phosphor masks. */
+
+    /* Two views for guests and three for members share the row evenly. */
+    .mobile-tab-bar__views #navigation-bar > li {
+      flex: 1 1 0;
+      min-width: max-content;
+    }
+
+    /* The count follows its label, so it never covers the next view. */
+    .mobile-tab-bar__views #navigation-bar .mobile-tab-bar__indicator {
+      gap: var(--space-1);
+    }
+
+    .mobile-tab-bar__views #navigation-bar .mobile-tab-bar__badge {
+      position: static;
+      transform: none;
+    }
+
     .mobile-tab-bar__views #navigation-bar > li > a {
       gap: var(--space-1);
       padding-inline: var(--space-2);
@@ -284,35 +318,38 @@ body:not([data-cj-filter])
       }
     }
 
-    /* Share the rail's second line with the tag selector. */
-    #main-outlet:has(> .cj-category-carousel):has(> .list-controls .tag-drop) {
-      $tag-width: 8.5rem;
-      $tag-height: 2rem;
+    /* The views are in the footer and the tag filter is in the rail. What is
+     * left in this row is fixed elsewhere, so it needs no height here. */
 
-      .cj-category-carousel__context,
-      .cj-category-carousel__content::after {
-        max-inline-size: calc(100% - #{$tag-width});
-      }
+    #main-outlet:has(> .cj-category-carousel .cj-tag-filter) > .list-controls {
+      padding-block: 0;
+      background: transparent;
 
-      > .list-controls {
-        inset-block-start: calc(
-          var(--cj-sticky-header-offset) + #{$category-rail-sticky-height} -
-            #{$tag-height}
-        );
-        align-self: flex-end;
-        width: $tag-width;
-        z-index: z("base") + 2;
-        margin-block-start: -$tag-height;
-        padding-block: 0;
-        background: transparent;
-
-        .tag-drop .select-kit-header {
-          min-height: $tag-height;
-          padding: 0;
-          font-size: var(--font-down-1);
-        }
+      .navigation-container {
+        min-height: 0;
       }
     }
+  }
+}
+
+/* Core gives a lone bulk select button the three-line list glyph, which reads
+ * as the menu. */
+
+.navigation-options__trigger.navigation-options__bulk-select {
+  .d-icon {
+    display: none;
+  }
+
+  &::after {
+    content: "";
+    flex: none;
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    background: currentcolor;
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M224,128a8,8,0,0,1-8,8H128a8,8,0,0,1,0-16h88A8,8,0,0,1,224,128ZM128,72h88a8,8,0,0,0,0-16H128a8,8,0,0,0,0,16Zm88,112H128a8,8,0,0,0,0,16h88a8,8,0,0,0,0-16ZM82.34,42.34,56,68.69,45.66,58.34A8,8,0,0,0,34.34,69.66l16,16a8,8,0,0,0,11.32,0l32-32A8,8,0,0,0,82.34,42.34Zm0,64L56,132.69,45.66,122.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32,0l32-32a8,8,0,0,0-11.32-11.32Zm0,64L56,196.69,45.66,186.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32,0l32-32a8,8,0,0,0-11.32-11.32Z'/%3E%3C/svg%3E");
+    mask-position: center;
+    mask-repeat: no-repeat;
+    mask-size: contain;
   }
 }
 
@@ -502,7 +539,10 @@ div:has(> .cj-category-carousel) {
   /* The component exposes route state directly, so a selected category with
    * no description does not fall back to the generic unfiltered blurb. */
 
-  .cj-category-carousel__content:not(.is-category-selected)::after {
+  .cj-category-carousel__content:not(
+      .is-category-selected,
+      :has(.cj-tag-filter)
+    )::after {
     /* Quoted: Theme#scss_variables emits settings through `unquote()`, so an
      * unquoted string here is invalid in `content` and the declaration is
      * dropped silently. */
@@ -563,6 +603,7 @@ $hidden_filter_tags: "" !default;
    * row type so the setting wins without affecting tag pickers elsewhere or
    * escalating to `!important`. */
 
+  .cj-tag-filter-menu .d-select__option[data-name="#{$tag}"],
   .tag-drop.select-kit .select-kit-row.tag-row[data-name="#{$tag}"] {
     display: none;
   }

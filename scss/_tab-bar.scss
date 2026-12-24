@@ -236,6 +236,19 @@
 
       &:has(.mobile-tab-bar.--no-tabs) {
         --mobile-tab-bar-bottom-inset: #{$clearance};
+
+        /* The views are as tall for guests as for members. */
+        --mobile-tab-bar-controls-height: 2.5rem;
+      }
+
+      /* A page without views would leave their row empty. */
+      &:has(.mobile-tab-bar.--no-tabs):not(
+          :has(.mobile-tab-bar__views > *),
+          :has(.topic-progress-expanded),
+          :has(.mobile-tab-bar__hub),
+          :has(.mobile-tab-bar__create:not(.mobile-tab-bar__login))
+        ) {
+        --mobile-tab-bar-controls-height: 0px;
       }
 
       /* Give plugin actions the same footprint as the floating toolbar's
@@ -284,8 +297,19 @@
         display: none;
       }
 
-      /* Keep the original menu and create actions with their badges,
-       * permissions and popovers. Only their placement changes. */
+      /* Keep the original create action with its permissions and popover. Only
+       * its placement changes. The menu leads the views row, and a list of
+       * combined tags gets that row from the theme. */
+
+      > .mobile-tab-bar__menu,
+      .mobile-tab-bar__controls .mobile-tab-bar__menu {
+        display: none;
+      }
+
+      .mobile-tab-bar__views .mobile-tab-bar__menu {
+        width: 2.75rem;
+        height: var(--mobile-tab-bar-views-height);
+      }
 
       .mobile-tab-bar__controls {
         position: absolute;
@@ -316,19 +340,6 @@
         }
       }
 
-      .mobile-tab-bar__controls
-        :is(.mobile-tab-bar__menu, .mobile-tab-bar__create) {
-        width: 2.75rem;
-        height: 2.75rem;
-        background: var(--cj-control);
-        border-radius: var(--d-button-border-radius);
-
-        &::before,
-        &::after {
-          content: none;
-        }
-      }
-
       .mobile-tab-bar__controls .mobile-tab-bar__create {
         width: 3rem;
         height: 3rem;
@@ -338,6 +349,11 @@
 
         --d-button-default-icon-color: var(--cj-on-action);
         --d-button-default-icon-color--hover: var(--cj-on-action);
+
+        &::before,
+        &::after {
+          content: none;
+        }
       }
 
       /* A channel's composer needs the full width above the bar. */
@@ -347,13 +363,17 @@
         display: none;
       }
 
-      /* With just the forum enabled core puts both actions beside the views.
-       * Keep that compact layout and reserve the space beneath it. */
+      /* With just the forum enabled core puts its actions beside the views.
+       * Reserve the space beneath them. */
 
       &.--no-tabs {
         .cj-tab-bar--docked {
           position: absolute;
           bottom: env(safe-area-inset-bottom, 0);
+        }
+
+        &:has(.mobile-tab-bar__views > *) .cj-tab-bar--docked {
+          border-block-start: 1px solid var(--content-border-color);
         }
       }
     }
