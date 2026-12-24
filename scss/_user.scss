@@ -655,6 +655,38 @@ body.cj-unified-profile-shell {
   border-radius: var(--d-border-radius);
 }
 
+/* Approving an app is the last step of signing in, so it follows the login page.
+ * Consent for AI connectors is longer and keeps core's layout. */
+
+.authorize-api-key:not(.mcp-consent) {
+  max-width: 30rem;
+
+  h1 {
+    font-size: var(--font-up-4);
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  .btn {
+    width: 100%;
+    min-height: 2.75rem;
+  }
+
+  .authorize-api-key__user {
+    justify-content: center;
+  }
+
+  .authorize-api-key__summary > :last-child {
+    margin-bottom: 0;
+  }
+
+  .authorize-api-key__buttons {
+    --d-button-default-bg-color: transparent;
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
 .user-menu li:is(.compara-alert, .compara-activity) .icon-avatar .avatar {
   object-fit: cover;
 }
