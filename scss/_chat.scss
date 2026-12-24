@@ -55,6 +55,40 @@ html.has-full-page-chat {
   }
 }
 
+/* Chat's header search uses the forum search's glyph without its filled field.
+ * Core pulls it past the title outlet, whose overflow cuts off its trailing
+ * edge. */
+
+.d-header .c-header.--site .c-header__search {
+  margin-inline-end: 0;
+
+  .header-dropdown-toggle .btn {
+    box-sizing: border-box;
+    width: 2.5rem;
+    height: 2.5rem;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--cj-radius-pill);
+
+    .d-icon {
+      width: 1rem;
+      height: 1rem;
+      color: var(--header_primary);
+      font-size: 1rem;
+    }
+  }
+
+  .header-dropdown-toggle.active .btn {
+    background: color-mix(in oklch, var(--header_primary) 12%, transparent);
+  }
+
+  /* Touch browsers keep :hover on the last tapped button. */
+  .discourse-touch & .header-dropdown-toggle:not(.active) .btn:hover {
+    background: transparent;
+  }
+}
+
 /* Browse is the only chat surface with a free-text filter. Core has shipped
  * this control through both DcFilterInput and the current DFilterInput, so keep
  * the compatibility selector at the composition boundary rather than styling
@@ -245,6 +279,18 @@ html.has-full-page-chat {
     .home-logo-wrapper-outlet {
       flex: 1 1 auto;
       min-width: 0;
+    }
+
+    /* The row's gap plus this inset equals the forum's search-to-market gap. */
+    .c-header__navbar-slot {
+      padding-inline-end: calc(
+        var(--cj-mobile-header-search-market-gap) - var(--space-2)
+      );
+    }
+
+    /* Core's leading margin moved the market button off its forum position. */
+    .panel .d-header-icons {
+      margin-inline-start: 0;
     }
   }
 
