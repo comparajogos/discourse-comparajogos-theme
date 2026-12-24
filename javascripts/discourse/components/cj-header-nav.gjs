@@ -189,6 +189,7 @@ export default class CjHeaderNav extends Component {
             @modalForMobile={{true}}
             @placement="bottom-start"
             @offset={{5}}
+            @crossAxisShift={{false}}
             @ariaLabel={{i18n (themePrefix "header_nav.market")}}
             @triggerComponent={{MarketTrigger}}
             class="cj-nav-item {{unless this.currentUser 'requires-auth'}}"

@@ -147,7 +147,7 @@ RSpec.describe "Compara Jogos market menu" do
             expect_menu
             item = find('[data-cj-nav="market"]').rect
             menu = find('.fk-d-menu[data-identifier="cj-market-menu"]').rect
-            expect(menu["y"]).to be >= item["y"] + item["height"]
+            expect(menu["y"] - item["y"] - item["height"]).to be_within(1).of(5)
             expect(menu["width"]).to eq(224)
             popup =
               '.fk-d-menu[data-identifier="cj-market-menu"] .fk-d-menu__inner-content'
