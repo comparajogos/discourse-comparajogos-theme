@@ -64,15 +64,12 @@ RSpec.describe "Compara mobile footer", mobile: true do
     expect(page).to have_css(".mobile-tab-bar__views .nav-item_latest a")
   end
 
-  it "keeps guest navigation below the compact forum controls" do
+  it "keeps guest login in the header instead of floating over the page" do
     SiteSetting.mobile_footer_navigation_tabs = "main"
     visit("/latest")
     expect(page).to have_css(".mobile-tab-bar.--no-tabs .cj-tab-bar")
-    expect(page).to have_css(".mobile-tab-bar__login")
-    expect(page.evaluate_script(<<~JS)).to be(true)
-      document.querySelector(".mobile-tab-bar__login").getBoundingClientRect().bottom <=
-        document.querySelector(".cj-tab-bar").getBoundingClientRect().top
-    JS
+    expect(page).to have_css(".d-header .login-button", count: 1)
+    expect(page).to have_no_css(".mobile-tab-bar__login")
   end
 
   it "keeps the standalone bar when the experiment is off" do

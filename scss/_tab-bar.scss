@@ -273,7 +273,7 @@
         display: none;
       }
 
-      /* Keep the original menu, login and create actions with their badges,
+      /* Keep the original menu and create actions with their badges,
        * permissions and popovers. Only their placement changes. */
 
       .mobile-tab-bar__controls {
@@ -307,13 +307,6 @@
         background: var(--cj-fill-action);
 
         --d-button-default-icon-color: var(--cj-on-action);
-      }
-
-      .mobile-tab-bar__controls .mobile-tab-bar__login {
-        width: auto;
-        border-radius: var(--cj-radius-pill);
-
-        --d-button-default-text-color: var(--cj-on-action);
       }
 
       /* A channel's composer needs the full width above the bar. */

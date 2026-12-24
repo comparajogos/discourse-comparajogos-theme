@@ -168,6 +168,26 @@
   }
 }
 
+/* Logging in stays in the header, see header-login.gjs. */
+.mobile-tab-bar .mobile-tab-bar__login {
+  display: none;
+}
+
+/* A channel's header needs the room, and its login card is already in view. */
+.mobile-view.has-full-page-chat:has(.chat-channel-preview-card)
+  .d-header
+  .login-button {
+  display: none;
+}
+
+/* Without search, as in chat, the icon list's margin would push login inwards. */
+.mobile-view.has-full-page-chat
+  .d-header
+  .header-buttons:has(.login-button)
+  + .d-header-icons {
+  margin-inline-start: 0;
+}
+
 /* React's account control occupies 42px at every width (40px plus a 1px margin
  * on each side) and places the 32px avatar behind 4px of button padding. Core's
  * em-sized button changes with its responsive font scale, so leaving mobile on
