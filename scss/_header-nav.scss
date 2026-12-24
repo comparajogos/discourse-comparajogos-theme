@@ -282,6 +282,8 @@ button.cj-nav-item {
 }
 
 .fk-d-menu[data-identifier="cj-market-menu"] {
+  z-index: z("header") + 1;
+
   .fk-d-menu__inner-content {
     box-sizing: border-box;
     width: 14rem;
