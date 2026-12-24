@@ -97,9 +97,6 @@ RSpec.describe "Compara Jogos market menu" do
       ).length
     JS
     expect(broken).to eq(0)
-    if ENV["CJ_SHOTS"]
-      page.save_screenshot("#{ENV["CJ_SHOTS"]}/#{RSpec.current_example.full_description.parameterize}.png")
-    end
   end
 
   surfaces = {
