@@ -12,6 +12,7 @@ import { i18n } from "discourse-i18n";
 import ChatUnreadIndicator from "discourse/plugins/chat/discourse/components/chat/header/icon/unread-indicator" with {
   discourseImport: "optional",
 };
+import CjCountBadge from "../../components/cj-count-badge";
 import PendingNavigation from "../../lib/pending-navigation";
 
 const TabLinks = <template>
@@ -22,7 +23,6 @@ const TabLinks = <template>
         href={{link.href}}
         data-handoff={{link.handoff}}
         class={{unless link.section "raw-link"}}
-        rel={{if link.login "nofollow"}}
         data-tab={{link.key}}
         aria-current={{if active "page"}}
       >
@@ -41,9 +41,10 @@ const TabLinks = <template>
                 href={{concat "#cj-" link.icon "-fill"}}
               ></use></svg>
           {{/each}}
-          {{#if link.unread}}<ChatUnreadIndicator />{{/if}}
         </span>
         {{i18n (themePrefix (concat "header_nav." link.key))}}
+        {{#if link.badge}}<CjCountBadge @type={{link.badge}} />{{/if}}
+        {{#if link.unread}}<ChatUnreadIndicator />{{/if}}
       </a>
     {{/let}}
   {{/each}}
@@ -111,13 +112,11 @@ export default class CjTabBar extends Component {
       },
       {
         key: "plays",
-        handoff: Boolean(user),
-        href: user
-          ? `${product}/plays`
-          : `${product}/api/auth/login?returnPath=%2Fplays`,
+        handoff: true,
+        href: `${product}/plays`,
         icon: "play-circle",
         parts: ["base", "play"],
-        login: !user,
+        badge: "plays",
       },
       {
         key: "lists",
@@ -127,6 +126,7 @@ export default class CjTabBar extends Component {
           : `${product}/lists`,
         icon: "list-star",
         parts: ["base", "star"],
+        badge: "trades",
       },
     ];
     if (this.siteSettings.chat_enabled) {

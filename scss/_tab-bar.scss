@@ -56,21 +56,32 @@
     }
 
     .cj-tab-icon {
-      position: relative;
       display: grid;
       pointer-events: none;
+    }
 
-      .chat-channel-unread-indicator {
-        position: absolute;
-        top: -0.125rem;
-        right: -0.75rem;
-        border: 2px solid var(--cj-panel);
+    .cj-tab-bar > a {
+      position: relative;
+    }
 
-        &:not(.-urgent) {
-          width: 0.625rem;
-          height: 0.625rem;
-        }
-      }
+    /* The client's NavigationBar spots, measured from the item. */
+    .cj-tab-bar .cj-count-badge {
+      position: absolute;
+      top: 0;
+      left: calc(50% + 0.375rem);
+    }
+
+    .cj-tab-bar .cj-count-badge--plays {
+      top: var(--space-1);
+      right: var(--space-2);
+      left: auto;
+    }
+
+    .cj-tab-bar .chat-channel-unread-indicator {
+      position: absolute;
+      top: var(--space-1);
+      right: var(--space-3);
+      pointer-events: none;
     }
 
     .cj-tab-icon > svg {

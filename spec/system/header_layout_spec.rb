@@ -8,6 +8,8 @@ RSpec.describe "Compara Jogos header" do
     allow_any_instance_of(ApplicationController).to receive(
       :include_splash_screen?
     ).and_return(true)
+    theme.update_setting(:product_url, Discourse.base_url)
+    theme.save!
     SiteSetting.default_locale = "pt_BR"
     SiteSetting.chat_enabled = true
     SiteSetting.logo_small =

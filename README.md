@@ -36,8 +36,12 @@ Enable the category rail skeleton only when the Category Carousel is installed.
 
 The theme owns the mobile tab bar. Set `product_url` to the catalog origin and
 enable `show_mobile_tab_bar`. The forum and Chat links use Discourse's mount
-point. Members open their own lists and guests open public lists. The guest
-Plays login requires the forum and catalog to share an origin.
+point. Members open their own lists and guests open public lists.
+
+The Meu Comércio menu and the pending counters come from the catalog's
+`/api/forum-header`, read with the member's catalog session. They need the
+forum and catalog to share an origin; elsewhere Meu Comércio is a plain link
+and no counter shows. Deploy the client first.
 
 For the two-row mobile layout, enable the Discourse upcoming change
 `mobile_footer_navigation` and set `mobile_footer_navigation_tabs` to

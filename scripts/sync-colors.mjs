@@ -114,6 +114,11 @@ function colorDefinitions() {
     )};
   --cj-map-marker-shadow-display: ${pair("mapMarkerShadowDisplay")};
   --cj-map-marker-label: ${pair("mapMarkerLabel")};
+
+  /* React --popover, --popover-foreground and the row hover, --secondary */
+  --cj-popover: ${pair("popover")};
+  --cj-popover-foreground: ${pair("popoverForeground")};
+  --cj-popover-hover: ${pair("popoverHover")};
 }
 `;
 }
@@ -146,6 +151,13 @@ generated.set(
     `--cj-fill-action: ${colors.shared.fill.action};`,
     `--cj-fill-danger: ${colors.shared.fill.danger};`,
     `--cj-fill-success: ${colors.shared.fill.success};`,
+    "",
+    "/* React's counters: blue-600, green-600, blue-500, amber-400, slate-950 */",
+    `--cj-count-market: ${colors.shared.count.market};`,
+    `--cj-count-plays: ${colors.shared.count.plays};`,
+    `--cj-count-dot: ${colors.shared.count.dot};`,
+    `--cj-count-warning: ${colors.shared.count.warning};`,
+    `--cj-on-count-warning: ${colors.shared.count.onWarning};`,
     "",
   ])
 );

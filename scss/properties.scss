@@ -125,6 +125,13 @@ body {
   --cj-fill-danger: #e7000b;
   --cj-fill-success: #15803d;
 
+  /* React's counters: blue-600, green-600, blue-500, amber-400, slate-950 */
+  --cj-count-market: #155dfc;
+  --cj-count-plays: #00a63e;
+  --cj-count-dot: #2b7fff;
+  --cj-count-warning: #ffb900;
+  --cj-on-count-warning: #020618;
+
   /* color-contract:shared:end */
 
   --cj-radius-control: var(--d-button-border-radius);

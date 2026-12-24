@@ -77,4 +77,9 @@
     )};
   --cj-map-marker-shadow-display: #{dark-light-choose(block, none)};
   --cj-map-marker-label: #{dark-light-choose(inherit, #000)};
+
+  /* React --popover, --popover-foreground and the row hover, --secondary */
+  --cj-popover: #{dark-light-choose(#fff, #18181b)};
+  --cj-popover-foreground: #{dark-light-choose(#09090b, #fafafa)};
+  --cj-popover-hover: #{dark-light-choose(#ebebeb, #222)};
 }

@@ -14,6 +14,17 @@ en:
     plays: "Plays"
     chat: "Chat"
     market: "My Market"
+    help: "Help"
+    pending:
+      trades:
+        one: "%{count} proposal waiting for your reply"
+        other: "%{count} proposals waiting for your reply"
+      plays:
+        one: "%{count} draft play"
+        other: "%{count} draft plays"
+      market:
+        one: "%{count} pending item in My Market"
+        other: "%{count} pending items in My Market"
   topic_feed:
     replied: "replied"
     updated: "updated"

@@ -13,7 +13,7 @@ acceptance("Compara Jogos mobile navigation", function (needs) {
   needs.settings({ chat_enabled: true });
   needs.pretender(stubNonChannelAuthors);
 
-  test("guests get public Lists, Chat and login returning to Plays", async function (assert) {
+  test("guests get public Lists, Chat and Plays", async function (assert) {
     await visit("/latest");
     assert.dom(bar).exists({ count: 1 });
     assert.dom(`${bar} a`).exists({ count: 5 });
@@ -21,7 +21,8 @@ acceptance("Compara Jogos mobile navigation", function (needs) {
     assert.dom(link("forum")).hasAttribute("href", getURL("/latest"));
     assert
       .dom(link("plays"))
-      .hasAttribute("href", `${product}/api/auth/login?returnPath=%2Fplays`)
+      .hasAttribute("href", `${product}/plays`)
+      .hasAttribute("data-handoff")
       .hasClass("raw-link");
     assert.dom(link("lists")).hasAttribute("href", `${product}/lists`);
     assert.dom(link("lists")).hasAttribute("data-handoff");
@@ -141,10 +142,7 @@ acceptance("Compara Jogos member navigation", function (needs) {
     assert
       .dom(link("lists"))
       .hasAttribute("href", `${product}/u/forum-member/lists`);
-    assert
-      .dom(link("plays"))
-      .hasAttribute("href", `${product}/plays`)
-      .doesNotHaveAttribute("rel");
+    assert.dom(link("plays")).hasAttribute("href", `${product}/plays`);
     assert.dom(link("chat")).doesNotExist();
   });
 });

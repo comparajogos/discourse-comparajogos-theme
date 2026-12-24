@@ -36,7 +36,10 @@
         "scrollbarThumb": "rgb(0 0 0 / 20%)",
         "mapFilter": "none",
         "mapMarkerShadowDisplay": "block",
-        "mapMarkerLabel": "inherit"
+        "mapMarkerLabel": "inherit",
+        "popover": "#fff",
+        "popoverForeground": "#09090b",
+        "popoverHover": "#ebebeb"
       }
     },
     "dark": {
@@ -75,7 +78,10 @@
         "scrollbarThumb": "rgb(255 255 255 / 20%)",
         "mapFilter": "brightness(0.6) invert(1) contrast(3) hue-rotate(200deg) saturate(0.3) brightness(0.7)",
         "mapMarkerShadowDisplay": "none",
-        "mapMarkerLabel": "#000"
+        "mapMarkerLabel": "#000",
+        "popover": "#18181b",
+        "popoverForeground": "#fafafa",
+        "popoverHover": "#222"
       }
     }
   },
@@ -86,6 +92,13 @@
       "action": "#006aaf",
       "danger": "#e7000b",
       "success": "#15803d"
+    },
+    "count": {
+      "market": "#155dfc",
+      "plays": "#00a63e",
+      "dot": "#2b7fff",
+      "warning": "#ffb900",
+      "onWarning": "#020618"
     }
   }
 }

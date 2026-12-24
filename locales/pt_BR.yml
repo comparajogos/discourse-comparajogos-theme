@@ -14,6 +14,17 @@ pt_BR:
     plays: "Partidas"
     chat: "Chat"
     market: "Meu Comércio"
+    help: "Ajuda"
+    pending:
+      trades:
+        one: "%{count} proposta aguardando sua resposta"
+        other: "%{count} propostas aguardando sua resposta"
+      plays:
+        one: "%{count} rascunho de partida"
+        other: "%{count} rascunhos de partida"
+      market:
+        one: "%{count} pendência no Meu Comércio"
+        other: "%{count} pendências no Meu Comércio"
   topic_feed:
     replied: "respondeu"
     updated: "atualizado"
