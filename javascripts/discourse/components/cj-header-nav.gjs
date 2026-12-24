@@ -90,10 +90,9 @@ export default class CjHeaderNav extends Component {
       },
       {
         key: "plays",
-        href: `${product}/plays`,
+        href: username ? `${product}/u/${username}/plays` : `${product}/plays`,
         icon: "play-circle",
         badge: "plays",
-        requiresAuth: !username,
       },
     ];
 
@@ -157,9 +156,7 @@ export default class CjHeaderNav extends Component {
         {{#each this.links key="key" as |link|}}
           <a
             {{on "click" (fn this.select link)}}
-            class="cj-nav-item
-              {{if (eq link.key this.active) 'active'}}
-              {{if link.requiresAuth 'requires-auth'}}"
+            class="cj-nav-item {{if (eq link.key this.active) 'active'}}"
             href={{link.href}}
             data-cj-nav={{link.key}}
             aria-current={{if (eq link.key this.active) "page"}}

@@ -23,7 +23,7 @@ acceptance("Compara Jogos header nav", function (needs) {
     );
   });
 
-  test("guests can browse lists and chat", async function (assert) {
+  test("guests can browse lists, plays and chat", async function (assert) {
     await visit("/latest");
 
     assert
@@ -36,7 +36,6 @@ acceptance("Compara Jogos header nav", function (needs) {
       .hasAttribute("href", getURL("/chat"));
     assert
       .dom('[data-cj-nav="plays"]')
-      .hasClass("requires-auth")
       .hasAttribute("href", `${settings.product_url.replace(/\/$/, "")}/plays`);
     assert
       .dom('a[data-cj-nav="market"]')
@@ -146,7 +145,7 @@ const row = (href) =>
 acceptance("Compara Jogos header nav - member", function (needs) {
   let body, authorization, down;
 
-  needs.user({ id: 19 });
+  needs.user({ id: 19, username: "ana" });
   onSharedOrigin(needs);
   needs.hooks.beforeEach(() => {
     body = HEADER;
@@ -171,6 +170,9 @@ acceptance("Compara Jogos header nav - member", function (needs) {
     assert.strictEqual(authorization, "Bearer jwt");
     assert.dom(badge("trades")).hasText("2");
     assert.dom(badge("plays")).hasText("3");
+    assert
+      .dom('[data-cj-nav="plays"]')
+      .hasAttribute("href", `${window.location.origin}/u/ana/plays`);
     assert.dom(badge("market")).hasText("99+");
     assert.dom(".cj-count-badge--market").hasClass("has-reconnect");
 

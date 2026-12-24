@@ -113,7 +113,9 @@ export default class CjTabBar extends Component {
       {
         key: "plays",
         handoff: true,
-        href: `${product}/plays`,
+        href: user
+          ? `${product}/u/${encodeURIComponent(user)}/plays`
+          : `${product}/plays`,
         icon: "play-circle",
         parts: ["base", "play"],
         badge: "plays",

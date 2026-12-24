@@ -142,7 +142,9 @@ acceptance("Compara Jogos member navigation", function (needs) {
     assert
       .dom(link("lists"))
       .hasAttribute("href", `${product}/u/forum-member/lists`);
-    assert.dom(link("plays")).hasAttribute("href", `${product}/plays`);
+    assert
+      .dom(link("plays"))
+      .hasAttribute("href", `${product}/u/forum-member/plays`);
     assert.dom(link("chat")).doesNotExist();
   });
 });

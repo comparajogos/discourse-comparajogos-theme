@@ -103,10 +103,6 @@
   content: var(--cj-splash-lists);
 }
 
-html.anon .cj-splash__nav-item.cj-splash__plays {
-  opacity: 0.5;
-}
-
 .cj-splash__plays::after {
   content: var(--cj-splash-plays);
 }
