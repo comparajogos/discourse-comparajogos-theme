@@ -301,6 +301,13 @@ html.has-full-page-chat {
       border-radius: 0;
     }
 
+    /* Core's channel height leaves out the home indicator inset. The composer
+     * pads for it, but the login or join card shown in its place does not. */
+
+    .chat-channel-preview-card {
+      margin-block-end: calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
+    }
+
     html:not(.mobile-tab-bar-visible) & .chat-channel {
       height: calc(
         var(--composer-vh, 1vh) * 100 - var(--main-outlet-offset, 0px) -
