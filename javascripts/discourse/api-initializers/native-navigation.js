@@ -7,6 +7,30 @@ export default apiInitializer((api) => {
   }
 
   const router = api.container.lookup("service:router");
+
+  // The apps sign in through the browser when they see a request for /login.
+  // Google and saved passwords do not work inside them.
+  for (const name of ["login", "signup"]) {
+    api.modifyClass(
+      `route:${name}`,
+      (Superclass) =>
+        class extends Superclass {
+          beforeModel(transition) {
+            const login = getURL("/login");
+            if (this.currentUser || location.pathname === login) {
+              return super.beforeModel(...arguments);
+            }
+            if (transition.from) {
+              transition.abort();
+            } else {
+              router.replaceWith("/latest");
+            }
+            location.assign(login);
+          }
+        }
+    );
+  }
+
   let pending;
   window.addEventListener("native:navigate", (event) => {
     if (
