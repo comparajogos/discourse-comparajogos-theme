@@ -60,6 +60,23 @@
     fill: currentcolor;
   }
 
+  .cj-nav-item__icon {
+    display: grid;
+
+    > .cj-icon {
+      grid-area: 1 / 1;
+
+      @media (prefers-reduced-motion: no-preference) {
+        transition: opacity 75ms ease-out;
+      }
+    }
+  }
+
+  .cj-nav-item:not(.active) .cj-icon + .cj-icon,
+  .cj-nav-item.active .cj-icon:has(+ .cj-icon) {
+    opacity: 0;
+  }
+
   .cj-nav-item__caret {
     width: var(--cj-header-market-caret-size);
     height: var(--cj-header-market-caret-size);

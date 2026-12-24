@@ -156,4 +156,62 @@ RSpec.describe "Compara Jogos header" do
       end
     end
   end
+
+  it "marks Chat as current in the desktop loading header" do
+    visit("/latest")
+    expect(page).to have_css(".cj-header-nav [aria-current]")
+    # Production serves the forum under /f, which only the canonical URL shows.
+    { "/f/latest" => "users-three", "/f/chat/" => "chats-circle" }.each do |path, icon|
+      filled = page.evaluate_script(<<~JS)
+        (() => {
+          document.querySelectorAll('link[rel="canonical"]').forEach(link => link.remove());
+          document.head.insertAdjacentHTML("beforeend", '<link rel="canonical" href="https://example.com#{path}">');
+          const splash = document.querySelector("#cj-splash");
+          splash.style.display = "flex";
+          const icons = [...splash.querySelectorAll(".cj-splash__nav svg")]
+            .filter(svg => svg.getBoundingClientRect().width)
+            .map(svg => svg.querySelector("use").getAttribute("href"));
+          splash.style.removeProperty("display");
+          return icons.filter(href => href.endsWith("-fill"));
+        })()
+      JS
+      expect(filled).to eq(["#cj-#{icon}-fill"])
+    end
+  end
+
+  it "keeps the forum current when Chat opens in its drawer" do
+    SiteSetting.chat_allowed_groups = Group::AUTO_GROUPS[:everyone]
+    sign_in(user)
+    visit("/latest")
+    current = '.cj-header-nav [aria-current="page"]'
+    expect(page).to have_css("#{current}[data-cj-nav='forum']")
+    page.execute_script(
+      "Discourse.lookup('service:chat-state-manager').prefersDrawer()"
+    )
+    find('[data-cj-nav="chat"]').click
+    expect(page).to have_css(".chat-drawer.is-expanded")
+    expect(page).to have_css(current, count: 1)
+    expect(page).to have_css("#{current}[data-cj-nav='forum']")
+  end
+
+  it "fills Chat once its page opens" do
+    SiteSetting.chat_allowed_groups = Group::AUTO_GROUPS[:everyone]
+    sign_in(user)
+    visit("/latest")
+    expect(page).to have_css('[data-cj-nav="forum"][aria-current="page"]')
+    page.execute_script(
+      "Discourse.lookup('service:chat-state-manager').prefersFullPage()"
+    )
+    find('[data-cj-nav="chat"]').click
+    expect(page).to have_current_path(%r{/chat})
+    chat = '[data-cj-nav="chat"][aria-current="page"]'
+    expect(page).to have_css(chat)
+    icons =
+      page.evaluate_async_script(<<~JS, chat)
+        const [selector, done] = arguments;
+        setTimeout(() => done([...document.querySelector(selector).querySelectorAll(".cj-icon")]
+          .map(icon => getComputedStyle(icon).opacity)), 200);
+      JS
+    expect(icons).to eq(%w[0 1])
+  end
 end

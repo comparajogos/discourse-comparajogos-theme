@@ -1,5 +1,4 @@
 import Component from "@glimmer/component";
-import { tracked } from "@glimmer/tracking";
 import { concat, fn } from "@ember/helper";
 import { on } from "@ember/modifier";
 import { action } from "@ember/object";
@@ -13,6 +12,7 @@ import { i18n } from "discourse-i18n";
 import ChatUnreadIndicator from "discourse/plugins/chat/discourse/components/chat/header/icon/unread-indicator" with {
   discourseImport: "optional",
 };
+import PendingNavigation from "../../lib/pending-navigation";
 
 const TabLinks = <template>
   {{#each @links key="key" as |link|}}
@@ -56,7 +56,7 @@ export default class CjTabBar extends Component {
   @service site;
   @service siteSettings;
 
-  @tracked preview;
+  pending = new PendingNavigation(this.router, () => this.links);
 
   get enabled() {
     return (
@@ -83,7 +83,7 @@ export default class CjTabBar extends Component {
     if (wantsNewWindow(event) || event.altKey) {
       return;
     }
-    this.showPreview(link.key);
+    this.pending.show(link.key);
     if (!this.docked || !link.section) {
       return;
     }
@@ -143,8 +143,8 @@ export default class CjTabBar extends Component {
   }
 
   get active() {
-    if (this.preview) {
-      return this.preview;
+    if (this.pending.key) {
+      return this.pending.key;
     }
     const route = this.router.currentRouteName;
     // No route is current until the first page has loaded.
@@ -155,53 +155,6 @@ export default class CjTabBar extends Component {
     return chat ? "chat" : "forum";
   }
 
-  @action
-  navigate({ destination, signal }) {
-    if (destination.sameDocument || signal.aborted) {
-      return;
-    }
-    const link = this.links.find(
-      (item) =>
-        new URL(item.href, window.location.href).href === destination.url
-    );
-    if (link) {
-      this.showPreview(link.key, signal);
-    } else {
-      this.resetPreview();
-    }
-  }
-
-  // Light the tab on tap. Routes only become current once their page has loaded.
-  showPreview(key, signal) {
-    this.resetPreview();
-    this.preview = key;
-    this.listeners = new AbortController();
-    const options = { signal: this.listeners.signal, capture: true };
-    signal?.addEventListener("abort", this.resetPreview, options);
-    // WebKit may stop a load silently. Listen only while a preview is visible.
-    for (const event of ["pageshow", "click", "native:navigate"]) {
-      window.addEventListener(event, this.resetPreview, options);
-    }
-  }
-
-  @action
-  resetPreview() {
-    this.listeners?.abort();
-    this.preview = null;
-  }
-
-  // A route finishing late must not clear a tap that is leaving the forum.
-  // The app drops the switch instead, and this view stays.
-  @action
-  finishRoute() {
-    if (
-      document.documentElement.hasAttribute("data-native-shell") ||
-      this.links.find(({ key }) => key === this.preview)?.section
-    ) {
-      this.resetPreview();
-    }
-  }
-
   // The app opens this view on another tab. Light it before the view shows.
   @action
   arrive({ detail }) {
@@ -210,24 +163,21 @@ export default class CjTabBar extends Component {
         section && new URL(href, window.location.href).href === detail
     );
     if (link && link.key !== this.active) {
-      this.showPreview(link.key);
+      this.pending.show(link.key);
     }
   }
 
   @action
   setup() {
     window.addEventListener("native:navigate", this.arrive);
-    window.navigation?.addEventListener("navigate", this.navigate);
-    this.router.on("routeDidChange", this.finishRoute);
+    this.pending.start();
     document.dispatchEvent(new Event("tab-bar:ready"));
   }
 
   @action
   teardown() {
     window.removeEventListener("native:navigate", this.arrive);
-    window.navigation?.removeEventListener("navigate", this.navigate);
-    this.router.off("routeDidChange", this.finishRoute);
-    this.resetPreview();
+    this.pending.stop();
   }
 
   <template>

@@ -24,44 +24,6 @@
       display: none;
     }
 
-    .cj-splash__tab-bar {
-      .cj-splash__forum {
-        color: var(--cj-tab-active);
-      }
-
-      .cj-splash__forum > svg:first-child,
-      .cj-splash__chat > svg + svg {
-        display: none;
-      }
-    }
-
-    /* Under /f the server drops the path from data-path, so ask the canonical URL. */
-    html:is(
-        :has(head link[rel="canonical"][href*="/f/chat/"]),
-        :has(head link[rel="canonical"][href$="/f/chat"]),
-        :has(body > noscript[data-path="/chat"]),
-        :has(body > noscript[data-path^="/chat/"])
-      )
-      .cj-splash__tab-bar {
-      .cj-splash__forum {
-        color: var(--cj-tab-muted);
-      }
-
-      .cj-splash__chat {
-        color: var(--cj-tab-active);
-      }
-
-      .cj-splash__forum > svg:first-child,
-      .cj-splash__chat > svg + svg {
-        display: block;
-      }
-
-      .cj-splash__forum > svg + svg,
-      .cj-splash__chat > svg:first-child {
-        display: none;
-      }
-    }
-
     .cj-splash__home::after {
       content: var(--cj-splash-home);
     }

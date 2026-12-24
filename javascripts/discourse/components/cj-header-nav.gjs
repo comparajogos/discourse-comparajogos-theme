@@ -1,11 +1,19 @@
 import Component from "@glimmer/component";
-import { concat } from "@ember/helper";
+import { concat, fn } from "@ember/helper";
+import { on } from "@ember/modifier";
+import { action } from "@ember/object";
+import { getOwner } from "@ember/owner";
+import didInsert from "@ember/render-modifiers/modifiers/did-insert";
+import willDestroy from "@ember/render-modifiers/modifiers/will-destroy";
 import { service } from "@ember/service";
 import getURL from "discourse/lib/get-url";
+import { wantsNewWindow } from "discourse/lib/intercept-click";
+import { eq } from "discourse/truth-helpers";
 import { i18n } from "discourse-i18n";
 import ChatUnreadIndicator from "discourse/plugins/chat/discourse/components/chat/header/icon/unread-indicator" with {
   discourseImport: "optional",
 };
+import PendingNavigation from "../lib/pending-navigation";
 
 /**
  * The client's `GlobalHeader` navigation, rendered inside Discourse's own header
@@ -33,6 +41,8 @@ export default class CjHeaderNav extends Component {
   @service site;
   @service siteSettings;
 
+  pending = new PendingNavigation(this.router, () => this.destinations);
+
   get productUrl() {
     return (settings.product_url || "").replace(/\/$/, "");
   }
@@ -40,7 +50,6 @@ export default class CjHeaderNav extends Component {
   get links() {
     const product = this.productUrl;
     const username = this.currentUser?.username;
-    const route = this.router.currentRouteName || "";
     const signIn = getURL("/login");
 
     const links = [
@@ -48,7 +57,7 @@ export default class CjHeaderNav extends Component {
         key: "forum",
         href: getURL("/latest"),
         icon: "users-three",
-        active: route === "discovery" || route.startsWith("discovery."),
+        section: "main",
       },
       {
         key: "lists",
@@ -68,7 +77,7 @@ export default class CjHeaderNav extends Component {
         key: "chat",
         href: getURL("/chat"),
         icon: "chats-circle",
-        active: route.startsWith("chat"),
+        section: "chat",
         unread: Boolean(username && ChatUnreadIndicator),
       });
     }
@@ -88,26 +97,81 @@ export default class CjHeaderNav extends Component {
     return links;
   }
 
+  // Guests are sent to sign in, and Meu Comércio has no current state.
+  get destinations() {
+    return this.links.filter(
+      ({ caret, requiresAuth }) => !caret && !requiresAuth
+    );
+  }
+
+  get active() {
+    if (this.pending.key) {
+      return this.pending.key;
+    }
+    const route = this.router.currentRouteName || "";
+    if (route.startsWith("chat")) {
+      return "chat";
+    }
+    return route === "discovery" || route.startsWith("discovery.")
+      ? "forum"
+      : null;
+  }
+
+  @action
+  select(link, event) {
+    if (
+      wantsNewWindow(event) ||
+      event.altKey ||
+      !this.destinations.some(({ key }) => key === link.key)
+    ) {
+      return;
+    }
+    // The drawer opens over this page, so the current item stays.
+    const chat = getOwner(this).lookup("service:chat-state-manager");
+    if (link.key === "chat" && chat?.isDrawerPreferred) {
+      return;
+    }
+    this.pending.show(link.key);
+  }
+
+  @action
+  setup() {
+    this.pending.start();
+  }
+
+  @action
+  teardown() {
+    this.pending.stop();
+  }
+
   <template>
     {{#if this.productUrl}}
       <nav
         class="cj-header-nav"
         aria-label={{i18n (themePrefix "header_nav.label")}}
+        {{didInsert this.setup}}
+        {{willDestroy this.teardown}}
       >
         {{#each this.links key="key" as |link|}}
           <a
+            {{on "click" (fn this.select link)}}
             class="cj-nav-item
-              {{if link.active 'active'}}
+              {{if (eq link.key this.active) 'active'}}
               {{if link.requiresAuth 'requires-auth'}}"
             href={{link.href}}
             data-cj-nav={{link.key}}
-            aria-current={{if link.active "page"}}
+            aria-current={{if (eq link.key this.active) "page"}}
           >
-            <svg class="cj-icon" aria-hidden="true">
-              <use
-                href={{concat "#cj-" link.icon (if link.active "-fill" "")}}
-              ></use>
-            </svg>
+            <span class="cj-nav-item__icon">
+              <svg class="cj-icon" aria-hidden="true">
+                <use href={{concat "#cj-" link.icon}}></use>
+              </svg>
+              {{#unless link.caret}}
+                <svg class="cj-icon" aria-hidden="true">
+                  <use href={{concat "#cj-" link.icon "-fill"}}></use>
+                </svg>
+              {{/unless}}
+            </span>
             {{#if link.unread}}
               <ChatUnreadIndicator />
             {{/if}}
