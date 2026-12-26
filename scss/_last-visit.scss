@@ -1,0 +1,26 @@
+/* React LastVisitMarker: core's label centred on a hairline, in one colour. The
+ * line is split in two so the label needs no background matching its surface. */
+
+@mixin cj-last-visit-line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--cj-last-visit-marker);
+  font-size: var(--cj-text-xs-size);
+  line-height: var(--cj-text-xs-line-height);
+
+  &::before,
+  &::after {
+    flex: 1 1 auto;
+    block-size: 1px;
+    background: currentcolor;
+    content: "";
+  }
+}
+
+@mixin cj-last-visit-label {
+  padding: 0;
+  color: inherit;
+  font-size: inherit;
+  background: none;
+}

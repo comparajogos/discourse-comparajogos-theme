@@ -92,37 +92,29 @@ $panels:
   color: var(--cj-panel-foreground);
 }
 
-/* Match the React LastVisitMarker: the red marker owns the compact label while
- * the same colour extends through the two centred hairlines. Core reserves the
- * post-divider baseline at the bottom of this line box, so move the centred
- * marker down by half its height to occupy that boundary. */
+/* Core reserves the post-divider baseline at the bottom of this line box, so
+ * move the centred marker down by half its height to occupy that boundary. */
 
 .small-action.topic-post-visited .topic-post-visited-line {
-  display: flex;
-  align-items: center;
-  color: var(--cj-last-visit-marker);
-  font-size: var(--cj-text-xs-size);
-  font-weight: 200;
-  line-height: var(--cj-text-xs-line-height);
+  @include cj-last-visit-line;
   border-block-end: 0;
   translate: 0 50%;
 
-  &::before,
-  &::after {
-    flex: 1 1 auto;
-    block-size: 1px;
-    background: currentcolor;
-    content: "";
-  }
-
   .topic-post-visited-message {
-    display: inline-flex;
-    align-items: center;
-    flex: 0 0 auto;
-    padding-inline: var(--space-2);
-    color: var(--cj-last-visit-marker-foreground);
-    background: var(--cj-last-visit-marker);
-    border-radius: var(--cj-radius-pill);
+    @include cj-last-visit-label;
+  }
+}
+
+/* Core drops the next post's top border under the divider, but not the border
+ * of a time gap or system action, which would run through the label. Private
+ * messages box these entries away from the divider, so they keep theirs. */
+
+.archetype-regular .topic-post-visited {
+  + .small-action,
+  + div > .small-action {
+    > :is(.topic-avatar, .small-action-desc) {
+      border-block-start-color: transparent;
+    }
   }
 }
 

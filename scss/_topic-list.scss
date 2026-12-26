@@ -33,6 +33,18 @@
   }
 }
 
+/* Lists outside the card layout (documentation, /filter) keep core's divider
+ * and take only its colour and size. */
+
+.topic-list .topic-list-item-separator .topic-list-data {
+  border-top-color: var(--cj-last-visit-marker);
+
+  span {
+    color: var(--cj-last-visit-marker);
+    font-size: var(--cj-text-xs-size);
+  }
+}
+
 /* Discovery is a column of topic cards, not one boxed table — Horizon's
  * `--d-topic-cards` pattern in the theme's own tokens. One 1.5rem panel put
  * every row inside a 1100px surface whose right half was empty air. Core renders
@@ -62,30 +74,19 @@
     }
 
     /* Core's "last visit" marker is a table row squeezed to 2px once the body
-     * goes flex. Rebuilt as a quiet line: text centred between two hairlines. */
+     * goes flex, and its cell is capped at 300px on phones. */
 
     .topic-list-item-separator {
       display: block;
 
       > td {
-        display: flex;
-        gap: var(--space-3);
-        align-items: center;
+        @include cj-last-visit-line;
+        max-width: none;
         padding-block: var(--space-1);
-        color: var(--cj-text-muted);
-        font-size: var(--font-down-2-rem);
         border: 0;
 
-        &::before,
-        &::after {
-          flex: 1 1 auto;
-          height: 1px;
-          background: var(--cj-border);
-          content: "";
-        }
-
         span {
-          color: inherit;
+          @include cj-last-visit-label;
         }
       }
     }
@@ -120,6 +121,11 @@
       &.selected > .cj-feed-cell:first-of-type {
         box-shadow: inset 0 0 0 1px var(--d-nav-color--active);
       }
+    }
+
+    /* Core opens the bottom of the card above the divider. */
+    > .topic-list-body > .topic-list-item.last-visit {
+      border-block-end: 1px solid var(--cj-border);
     }
 
     .main-link .title {
