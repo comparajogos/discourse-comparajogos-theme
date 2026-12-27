@@ -378,6 +378,11 @@
       }
     }
 
+    /* Nothing should lead away in the middle of signing in. */
+    :is(.login-page, .signup-page) :is(.mobile-tab-bar, .cj-tab-bar) {
+      display: none;
+    }
+
     /* Prevent duplicate navigation while an old component is still attached. */
     body:has(.cj-tab-bar) .d-tab-bar,
     html:not(.footer-nav-ipad) body:has(.cj-tab-bar) .footer-nav,
