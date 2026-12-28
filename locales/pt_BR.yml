@@ -1,4 +1,5 @@
 pt_BR:
+  app_notifications: "Ative ou desative nas configurações do telefone."
   notification_tabs:
     compara_alert: "Alertas de preço"
     compara_activity: "Pedidos, leilões e trocas"

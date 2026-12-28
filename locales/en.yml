@@ -1,4 +1,5 @@
 en:
+  app_notifications: "Turn them on or off in your phone's settings."
   notification_tabs:
     compara_alert: "Price alerts"
     compara_activity: "Orders, auctions and trades"

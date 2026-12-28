@@ -723,3 +723,13 @@ body.cj-unified-profile-shell {
 .mobile-view .signup-body #login-buttons {
   padding-inline: 0;
 }
+
+/* The apps show cj-app-notifications here instead. */
+html[data-native-shell] .desktop-notifications > :is(.btn, .instructions) {
+  display: none;
+}
+
+/* Browsers without push get a sentence here, wider than a phone. */
+.desktop-notifications .btn {
+  white-space: normal;
+}
