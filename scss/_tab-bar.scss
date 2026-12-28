@@ -387,8 +387,30 @@
       }
     }
 
-    /* Nothing should lead away in the middle of signing in. */
-    :is(.login-page, .signup-page) :is(.mobile-tab-bar, .cj-tab-bar) {
+    /* Nothing should lead away from these. The preview only has their address. */
+    :is(
+        .login-page,
+        .signup-page,
+        .account-created-page,
+        .activate-account-page,
+        .invite-page,
+        .password-reset-page,
+        body:has(.email-login)
+      )
+      :is(.mobile-tab-bar, .cj-tab-bar),
+    html:has(
+        head
+          link[rel="canonical"]:is(
+            [href$="/login"],
+            [href$="/signup"],
+            [href*="/u/account-created"],
+            [href*="/u/activate-account/"],
+            [href*="/invites/"],
+            [href*="/u/password-reset/"],
+            [href*="/session/email-login/"]
+          )
+      )
+      .cj-splash__tab-bar {
       display: none;
     }
 

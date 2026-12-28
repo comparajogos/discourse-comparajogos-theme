@@ -15,11 +15,6 @@
       display: none;
     }
 
-    html:has(head link[rel="canonical"]:is([href$="/login"], [href$="/signup"]))
-      .cj-splash__tab-bar {
-      display: none;
-    }
-
     .cj-splash__home::after {
       content: var(--cj-splash-home);
     }
