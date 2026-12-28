@@ -7,6 +7,14 @@ import {
   slugFromItemPath,
 } from "../lib/game-catalog";
 
+/* The most rows the catalog returns to an anonymous request. A slug left out by
+ * that limit would be remembered as not being a game. */
+const MAX_ROWS = 30;
+
+/* How long a slug whose lookup failed is left alone. The composer asks again on
+ * every keystroke, which would otherwise keep hitting a catalog in trouble. */
+const RETRY_AFTER_MS = 30_000;
+
 /**
  * The one owner of catalog network traffic and its caches.
  *
@@ -14,7 +22,7 @@ import {
  * it?" — about overlapping sets of slugs: the tag route asks for one, the topic
  * rail for the topic's tags, and a clicked mention for its tag. Answering that
  * per component would mean one request per card; answering it here means one
- * request per render tick.
+ * request per render tick, or a few when a post lists dozens of games.
  *
  * Three caches, all session-lifetime:
  *
@@ -29,6 +37,7 @@ export default class CjGameCatalog extends Service {
   #games = new Map();
   #missing = new Set();
   #aliases = new Map();
+  #retryAt = new Map();
   #pending = new Map();
   #queue = new Set();
   #scheduled = null;
@@ -63,7 +72,11 @@ export default class CjGameCatalog extends Service {
     const waiting = [];
 
     for (const slug of wanted) {
-      if (this.#missing.has(slug) || this.cached(slug)) {
+      if (
+        this.#missing.has(slug) ||
+        this.cached(slug) ||
+        this.#retryAt.get(slug) > Date.now()
+      ) {
         continue;
       }
 
@@ -193,8 +206,10 @@ export default class CjGameCatalog extends Service {
         await this.#loadRenamed(unresolved);
       }
     } catch {
-      /* A blip is not an answer. Leave the caches untouched so the next page
-       * view retries, and let every card in this batch render nothing. */
+      /* A blip is not an answer. Leave the caches untouched so a later view
+       * retries, and let every card in this batch render nothing. */
+      const retryAt = Date.now() + RETRY_AFTER_MS;
+      slugs.forEach((slug) => this.#retryAt.set(slug, retryAt));
     } finally {
       batch.forEach(({ slug, resolve }) => {
         this.#pending.delete(slug);
@@ -205,16 +220,27 @@ export default class CjGameCatalog extends Service {
 
   /* Records what came back and returns the slugs that did not. */
   async #loadGames(slugs) {
-    const { data } = await this.request(GAMES_QUERY, { slugs });
+    const requests = [];
+
+    for (let start = 0; start < slugs.length; start += MAX_ROWS) {
+      requests.push(
+        this.request(GAMES_QUERY, {
+          slugs: slugs.slice(start, start + MAX_ROWS),
+        })
+      );
+    }
+
     const found = new Set();
 
-    (data?.product_price || []).forEach((row) => {
-      const game = normalizeGame(row);
+    (await Promise.all(requests)).forEach(({ data }) => {
+      (data?.product_price || []).forEach((row) => {
+        const game = normalizeGame(row);
 
-      if (game) {
-        this.#games.set(game.slug, game);
-        found.add(game.slug);
-      }
+        if (game) {
+          this.#games.set(game.slug, game);
+          found.add(game.slug);
+        }
+      });
     });
 
     return slugs.filter((slug) => !found.has(slug));

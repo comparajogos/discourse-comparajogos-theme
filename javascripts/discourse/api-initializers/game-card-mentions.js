@@ -2,6 +2,7 @@ import { apiInitializer } from "discourse/lib/api";
 import { wantsNewWindow } from "discourse/lib/intercept-click";
 import DiscourseURL from "discourse/lib/url";
 import CjGameCardPopup from "../components/cj-game-card-popup";
+import { tagNameFromHashtag } from "../lib/game-mention";
 
 const MENU_IDENTIFIER = "cj-game-card";
 const TAG_MENTION = [
@@ -10,15 +11,6 @@ const TAG_MENTION = [
 ].join(", ");
 
 let activeClickHandler;
-
-/* Rich-editor hashtag nodes keep the resolved type in their name only when it
- * is needed to disambiguate two results. A plain name is the usual tag case;
- * an explicitly non-tag result must never become a game mention. */
-function tagNameFromHashtag(name) {
-  const [tagName, type] = String(name || "").split("::");
-
-  return !type || type === "tag" ? tagName : null;
-}
 
 /**
  * A `#game` mention opens the game's card instead of leaving the page.

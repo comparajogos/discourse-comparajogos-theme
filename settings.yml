@@ -115,6 +115,12 @@ game_card_mentions:
     en: "Open the game's card when a `#tag` mention in a post or chat message is tapped. Mentions of tags that are not games keep their normal link."
     pt_BR: "Abre o card do jogo ao tocar em uma menção `#etiqueta` em uma mensagem ou no chat. Menções de etiquetas que não são jogos mantêm o link normal."
 
+game_mention_covers:
+  default: true
+  description:
+    en: "Show a `#tag` mention in a topic's posts and in the composer with the game's cover and name. Mentions of tags that are not games stay as they are, and the text saved is still `#tag`."
+    pt_BR: "Mostra a menção `#etiqueta` nas mensagens de um tópico e no editor com a capa e o nome do jogo. Menções de etiquetas que não são jogos continuam iguais, e o texto salvo continua sendo `#etiqueta`."
+
 game_card_graphql_url:
   default: "https://api.comparajogos.com.br/v1/graphql"
   type: string

@@ -39,7 +39,8 @@ function stubCatalog(games, { renames = {} } = {}) {
       : {
           product_price: variables.slugs
             .filter((slug) => games[slug])
-            .map((slug) => games[slug]),
+            .map((slug) => games[slug])
+            .slice(0, 30),
         };
 
     return Promise.resolve({
@@ -125,8 +126,11 @@ function tagList(id, name, description) {
   };
 }
 
+const LOADABLE_COVER =
+  "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+
 function mention(slug, label) {
-  return `<a class="hashtag-cooked" href="/tag/${slug}" data-type="tag" data-slug="${slug}"><span>${label}</span></a>`;
+  return `<a class="hashtag-cooked" href="/tag/${slug}" data-type="tag" data-slug="${slug}"><span class="hashtag-icon-placeholder"></span><span>${label}</span></a>`;
 }
 
 function topicWithGameTags() {
@@ -322,6 +326,149 @@ acceptance("Compara Jogos game card - topic", function (needs) {
     assert
       .dom(".cj-game-rail .cj-game-mini__unavailable")
       .exists("a game nobody is selling says so rather than showing a gap");
+  });
+
+  test("a game mention shows the game's cover and name", async function (assert) {
+    stubCatalog({
+      "gi-joe-mission-critical": {
+        ...GI_JOE,
+        product: { ...GI_JOE.product, thumbnail_url: LOADABLE_COVER },
+      },
+    });
+
+    await visit("/t/internationalization-localization/280");
+    await waitFor(".cooked .cj-game-mention");
+
+    assert
+      .dom(".cooked .cj-game-mention")
+      .hasText("G.I. JOE Mission Critical", "the name replaces the slug")
+      .hasAria("label", "G.I. JOE Mission Critical")
+      .hasAttribute("href", "/tag/gi-joe-mission-critical")
+      .hasAttribute(
+        "data-slug",
+        "gi-joe-mission-critical",
+        "quoting and the card still see the tag"
+      );
+    assert
+      .dom(".cooked .cj-game-mention .cj-game-mention__cover")
+      .exists({ count: 1 })
+      .hasAttribute("alt", "", "the name already says which game it is");
+    assert
+      .dom(".cooked .cj-game-mention .d-icon")
+      .doesNotExist("the cover takes the icon's place");
+
+    assert
+      .dom('.cooked .hashtag-cooked[data-slug="video"]')
+      .hasText("video", "a tag that is not a game keeps its name")
+      .doesNotHaveClass("cj-game-mention");
+  });
+
+  test("a cover that fails to load gives the icon back", async function (assert) {
+    stubCatalog({
+      "gi-joe-mission-critical": {
+        ...GI_JOE,
+        product: { ...GI_JOE.product, thumbnail_url: "data:image/png,broken" },
+      },
+    });
+
+    await visit("/t/internationalization-localization/280");
+    await waitFor(".cooked .cj-game-mention .d-icon");
+
+    assert.dom(".cooked .cj-game-mention__cover").doesNotExist();
+    assert
+      .dom(".cooked .cj-game-mention")
+      .hasText("G.I. JOE Mission Critical", "the name stays");
+  });
+
+  test("more games than one catalog answer holds are all found", async function (assert) {
+    const slugs = Array.from({ length: 65 }, (_, index) => `game-${index}`);
+    const calls = stubCatalog(
+      Object.fromEntries(
+        slugs.map((slug) => [slug, priceRow({ slug, name: slug })])
+      )
+    );
+
+    const games = await this.owner
+      .lookup("service:cj-game-catalog")
+      .resolve(slugs);
+
+    assert.strictEqual([...games.values()].filter(Boolean).length, 65);
+    assert.strictEqual(
+      calls.length,
+      3,
+      "in as few requests as the limit allows"
+    );
+  });
+
+  test("a failed lookup is not repeated right away", async function (assert) {
+    const catalog = this.owner.lookup("service:cj-game-catalog");
+    const request = sinon.stub(catalog, "request").rejects(new Error("503"));
+
+    assert.strictEqual(await catalog.resolveOne("brass-birmingham"), null);
+    assert.strictEqual(await catalog.resolveOne("brass-birmingham"), null);
+    assert.strictEqual(request.callCount, 1);
+
+    request.resolves({ data: { product_price: [BRASS] } });
+    const now = Date.now();
+    sinon.stub(Date, "now").returns(now + 31_000);
+
+    const game = await catalog.resolveOne("brass-birmingham");
+    assert.strictEqual(game?.name, "Brass: Birmingham", "but it is later on");
+  });
+
+  test("the preview shows a game as soon as its tag is typed", async function (assert) {
+    stubCatalog({ "gi-joe-mission-critical": GI_JOE });
+
+    await visit("/t/internationalization-localization/280");
+    await click("#topic-footer-buttons .create");
+
+    if (!document.querySelector("#reply-control.show-preview")) {
+      await click("#reply-control .toggle-preview");
+    }
+
+    await fillIn(
+      "#reply-control .d-editor-input",
+      "Previewing #gi-joe-mission-critical and #video"
+    );
+    await waitFor(".d-editor-preview .cj-game-mention");
+
+    assert
+      .dom(".d-editor-preview .cj-game-mention")
+      .exists({ count: 1 })
+      .hasText("G.I. JOE Mission Critical");
+    assert
+      .dom('.d-editor-preview .hashtag-cooked[data-slug="video"]')
+      .hasText("video");
+    assert
+      .dom("#reply-control .d-editor-input")
+      .hasValue("Previewing #gi-joe-mission-critical and #video");
+  });
+
+  test("the rich editor shows the game and saves the tag", async function (assert) {
+    stubCatalog({ "gi-joe-mission-critical": GI_JOE });
+
+    await visit("/t/internationalization-localization/280");
+    await click("#topic-footer-buttons .create");
+    await fillIn(
+      "#reply-control .d-editor-input",
+      "Comparing #gi-joe-mission-critical with #video"
+    );
+    await click(".composer-toggle-switch");
+    await waitFor(".ProseMirror .cj-game-mention");
+
+    assert
+      .dom(".ProseMirror .cj-game-mention")
+      .exists({ count: 1 })
+      .hasText("G.I. JOE Mission Critical");
+    assert
+      .dom('.ProseMirror .hashtag-cooked[data-name="video"]')
+      .hasText("video");
+
+    await click(".composer-toggle-switch");
+
+    assert
+      .dom("#reply-control .d-editor-input")
+      .hasValue("Comparing #gi-joe-mission-critical with #video");
   });
 
   test("tapping a game mention opens its card", async function (assert) {

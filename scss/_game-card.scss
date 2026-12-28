@@ -421,6 +421,35 @@
 }
 
 /* --------------------------------------------------------------------------
+ * Mention in a post, the preview and the rich editor
+ * -------------------------------------------------------------------------- */
+
+.cooked,
+.d-editor-preview,
+.ProseMirror {
+  .cj-game-mention {
+    /* Core keeps a mention on one line, which suits a slug. A full name can be
+     * wider than a phone. */
+    text-wrap: wrap;
+  }
+
+  /* The negative margin keeps the cover from making the pill, and so the line
+   * of text, any taller. Cropped to fill, unlike the cards: contained art would
+   * be a sliver at this size. */
+
+  .cj-game-mention .cj-game-mention__cover {
+    inline-size: 1.25em;
+    block-size: 1.25em;
+    margin-block: -0.2em;
+    margin-inline: -0.1em var(--space-1);
+    object-fit: cover;
+    vertical-align: middle;
+    background: var(--cj-surface-muted);
+    border-radius: 0.3em;
+  }
+}
+
+/* --------------------------------------------------------------------------
  * Mention popup
  * -------------------------------------------------------------------------- */
 
