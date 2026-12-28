@@ -281,6 +281,15 @@
         );
         inset-inline-end: calc(var(--d-wrap-padding-x) + 3.5rem);
       }
+
+      /* Core sizes the voice room to the whole screen, under the bar. */
+      .live-room-page {
+        height: calc(
+          100dvh - var(--main-outlet-offset, 4em) - var(
+              --footer-nav-height
+            ) - env(safe-area-inset-bottom, 0px)
+        );
+      }
     }
 
     .mobile-tab-bar:has(> .cj-tab-bar--docked) {
