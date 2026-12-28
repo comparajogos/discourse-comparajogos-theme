@@ -15,6 +15,11 @@
     &.--screen {
       object-fit: contain;
     }
+
+    /* The room page mirrors the member's own camera too. */
+    &.--mirrored {
+      transform: scaleX(-1);
+    }
   }
 
   img {

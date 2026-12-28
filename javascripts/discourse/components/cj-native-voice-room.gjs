@@ -113,6 +113,7 @@ export default class CjNativeVoiceRoom extends Component {
       name: person.username,
       avatar: avatarUrl(person.avatar_template, "huge"),
       kind,
+      isSelf: person.id === this.currentUser?.id,
       stream: kind && this.#stream(person),
       revision: this.live.remoteStreamsRevision,
     };
@@ -143,7 +144,11 @@ export default class CjNativeVoiceRoom extends Component {
           {{#if this.shown.stream}}
             <video
               autoplay
-              class={{if (eq this.shown.kind "screen") "--screen"}}
+              class={{if
+                (eq this.shown.kind "screen")
+                "--screen"
+                (if this.shown.isSelf "--mirrored")
+              }}
               muted
               playsinline
               {{this.play this.shown.stream this.shown.revision}}
