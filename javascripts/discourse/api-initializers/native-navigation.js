@@ -51,7 +51,7 @@ export default apiInitializer((api) => {
     if (
       hash ||
       !pathname.startsWith(getURL("/")) ||
-      !/^\/(t|chat|latest|c|tag|g|u)(\/|$)/.test(withoutPrefix(pathname))
+      !/^\/(t|chat|latest|c|tag|g|u|live)(\/|$)/.test(withoutPrefix(pathname))
     ) {
       return;
     }

@@ -1,5 +1,6 @@
 pt_BR:
   app_notifications: "Ative ou desative nas configurações do telefone."
+  voice_room: "Sala de voz"
   notification_tabs:
     compara_alert: "Alertas de preço"
     compara_activity: "Pedidos, leilões e trocas"
