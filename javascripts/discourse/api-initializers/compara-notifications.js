@@ -4,6 +4,25 @@ import { apiInitializer } from "discourse/lib/api";
 import { escapeExpression } from "discourse/lib/utilities";
 import Site from "discourse/models/site";
 import { i18n } from "discourse-i18n";
+import { priceNotification } from "../lib/price-notification";
+
+function offerDescription(offer) {
+  const reason = `<span class="cj-offer-kind">${escapeExpression(offer.label)}</span>`;
+  const discount = offer.previous
+    ? `<del><span class="sr-only">Antes: </span>${escapeExpression(offer.previous)}</del><span class="cj-discount">−${escapeExpression(offer.discount)}</span>`
+    : "";
+  const warning = offer.damaged
+    ? `<span class="cj-damaged">${offer.details ? " · " : ""}Avariado</span>`
+    : "";
+  const details =
+    offer.details || warning
+      ? `<span>${escapeExpression(offer.details)}${warning}</span>`
+      : "";
+  return trustHTML(
+    `<span class="cj-prices"><span>${escapeExpression(offer.price)}</span>${discount}</span>` +
+      `<span class="cj-offer-details">${details}${reason}</span>`
+  );
+}
 
 const ICONS = {
   compara_alert: "tag",
@@ -45,16 +64,38 @@ export default apiInitializer((api) => {
       type,
       (NotificationTypeBase) =>
         class extends NotificationTypeBase {
+          get classNames() {
+            const classes = super.classNames;
+            if (
+              type === "compara_alert" &&
+              /^https?:\/\//.test(this.notification.data.image)
+            ) {
+              return [...classes, "cj-has-cover"];
+            }
+            return classes;
+          }
+
           get icon() {
             const icon = this.notification.data.icon;
             return ALLOWED_ICONS.has(icon) ? icon : fallbackIcon;
           }
 
+          get offer() {
+            const { title, message } = this.notification.data;
+            return type === "compara_alert"
+              ? priceNotification(title, message)
+              : null;
+          }
+
           get label() {
-            return this.notification.data.title;
+            return this.offer?.name ?? this.notification.data.title;
           }
 
           get description() {
+            const offer = this.offer;
+            if (offer) {
+              return offerDescription(offer);
+            }
             return trustHTML(
               escapeExpression(this.notification.data.message).replaceAll(
                 "\n",

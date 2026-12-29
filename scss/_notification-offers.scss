@@ -1,0 +1,105 @@
+.cj-has-cover .icon-avatar .avatar {
+  border-radius: 4px;
+  object-fit: cover;
+}
+
+.user-menu.revamped .quick-access-panel li.notification a {
+  > .icon-avatar + div {
+    padding-block: 0;
+  }
+
+  .item-label,
+  .item-description {
+    font-size: 0.875rem;
+    line-height: 1.1875rem;
+  }
+
+  .item-label {
+    font-weight: 500;
+  }
+}
+
+.user-menu .quick-access-panel li.notification.compara-alert a,
+.user-notifications-list li.notification.compara-alert a {
+  > div:not(.icon-avatar) {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .item-label,
+  .item-description {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    display: block;
+    overflow: visible;
+    -webkit-line-clamp: unset;
+  }
+
+  .item-label {
+    font-weight: 600;
+  }
+
+  .cj-prices,
+  .cj-offer-details {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 0.5rem;
+    font-size: 0.8125rem;
+    line-height: 1.1875rem;
+  }
+
+  .cj-prices {
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  del,
+  .cj-offer-kind {
+    font-size: 0.75rem;
+    font-weight: 400;
+    opacity: 0.75;
+  }
+
+  .cj-offer-kind {
+    position: relative;
+
+    &::before {
+      content: "·";
+      position: absolute;
+      inset-inline-start: -0.75rem;
+      width: 0.75rem;
+      text-align: center;
+    }
+  }
+
+  .cj-discount {
+    font-weight: 400;
+    color: light-dark(#065f46, #6ee7b7);
+  }
+
+  .cj-offer-details > span:not(.cj-offer-kind) {
+    white-space: pre-line;
+    opacity: 0.9;
+  }
+
+  .cj-damaged {
+    color: light-dark(#92400e, #fcd34d);
+    font-weight: 500;
+  }
+
+  .cj-offer-details {
+    // Clip the separator when the reason wraps onto its own line.
+    overflow: hidden;
+    column-gap: 0.75rem;
+    font-size: 0.75rem;
+  }
+}
+
+.user-notifications-list
+  li.notification.compara-alert
+  a
+  > div:not(.icon-avatar) {
+  margin-inline-end: 0.5rem;
+}
