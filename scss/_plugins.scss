@@ -429,6 +429,15 @@ body:has(.user-location-selector .d-multi-select-trigger.-expanded)
   }
 }
 
+#login-buttons .google_oauth2 {
+  order: -1;
+}
+
+#login-buttons .btn svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
 /* discourse-social-links: without links, the block still reserves space. */
 .iconic-user-fields {
   padding-block-end: 0;
