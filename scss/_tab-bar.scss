@@ -395,7 +395,7 @@
         .activate-account-page,
         .invite-page,
         .password-reset-page,
-        body:has(.email-login)
+        body:has(.email-login, .authorize-api-key)
       )
       :is(.mobile-tab-bar, .cj-tab-bar),
     html:has(
@@ -407,7 +407,8 @@
             [href*="/u/activate-account/"],
             [href*="/invites/"],
             [href*="/u/password-reset/"],
-            [href*="/session/email-login/"]
+            [href*="/session/email-login/"],
+            [href*="/user-api-key/new"]
           )
       )
       .cj-splash__tab-bar {
