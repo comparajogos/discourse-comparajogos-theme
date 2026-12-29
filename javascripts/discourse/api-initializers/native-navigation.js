@@ -7,6 +7,7 @@ export default apiInitializer((api) => {
   }
 
   const router = api.container.lookup("service:router");
+  const historyStore = api.container.lookup("service:history-store");
 
   // The apps sign in through the browser when they see a request for /login.
   // Google and saved passwords do not work inside them.
@@ -42,8 +43,14 @@ export default apiInitializer((api) => {
     }
     const url = new URL(event.detail);
     const current = url.href === location.href;
+    const remember = () => {
+      if (event.fromShop !== undefined) {
+        historyStore.set("opened-from-shop", event.fromShop);
+      }
+    };
     if (current && !pending) {
       event.preventDefault();
+      remember();
       return;
     }
     const { pathname, search, hash } = url;
@@ -59,10 +66,13 @@ export default apiInitializer((api) => {
     // Chat and profile routes redirect before their content is ready.
     const transition = router.transitionTo(withoutPrefix(pathname) + search);
     pending = transition;
-    event.transition = transition.followRedirects().finally(() => {
-      if (pending === transition) {
-        pending = null;
-      }
-    });
+    event.transition = transition
+      .followRedirects()
+      .then(remember)
+      .finally(() => {
+        if (pending === transition) {
+          pending = null;
+        }
+      });
   });
 });
