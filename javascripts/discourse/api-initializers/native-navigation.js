@@ -8,6 +8,7 @@ export default apiInitializer((api) => {
 
   const router = api.container.lookup("service:router");
   const historyStore = api.container.lookup("service:history-store");
+  const chat = api.container.lookup("service:chat-state-manager");
 
   // The apps sign in through the browser when they see a request for /login.
   // Google and saved passwords do not work inside them.
@@ -59,6 +60,14 @@ export default apiInitializer((api) => {
       hash ||
       !pathname.startsWith(getURL("/")) ||
       !/^\/(t|chat|latest|c|tag|g|u|live)(\/|$)/.test(withoutPrefix(pathname))
+    ) {
+      return;
+    }
+    // On wide screens the router would open the chat drawer, not the page.
+    if (
+      chat?.isDrawerPreferred &&
+      !chat.isFullPageActive &&
+      /^\/chat(\/|$)/.test(withoutPrefix(pathname))
     ) {
       return;
     }
