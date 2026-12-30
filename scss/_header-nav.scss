@@ -84,20 +84,13 @@
     fill: currentcolor;
   }
 
-  /* The client's badge spots: over the glyph once the label shows at `xl`,
-   * and in the item's corner on the icon-only row. */
-
+  /* Match GlobalHeader: center 2px above the icon's top-right corner. */
   .chat-channel-unread-indicator,
-  .cj-count-badge--market {
+  .cj-count-badge {
     position: absolute;
-    top: 0;
-    inset-inline-start: 2rem;
-  }
-
-  .cj-count-badge:not(.cj-count-badge--market) {
-    position: absolute;
-    top: 0;
-    inset-inline-end: var(--space-1);
+    top: 0.375rem;
+    inset-inline: calc(var(--cj-header-nav-padding) + 1.5rem) auto;
+    translate: -50% -50%;
   }
 }
 
@@ -334,10 +327,6 @@ button.cj-nav-item {
     clip-path: inset(50%);
     white-space: nowrap;
   }
-
-  .cj-header-nav :is(.chat-channel-unread-indicator, .cj-count-badge--market) {
-    inset-inline: auto 0;
-  }
 }
 
 /* Below `sm`, React keeps only Meu Comércio beside search and the account
@@ -364,7 +353,9 @@ button.cj-nav-item {
       opacity: 1;
 
       .cj-count-badge {
+        top: 0;
         inset-inline: 1.25rem auto;
+        translate: none;
       }
 
       /* Preserve React's compact 36px visual composition while meeting a 44px
