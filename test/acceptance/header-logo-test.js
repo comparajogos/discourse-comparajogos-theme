@@ -69,3 +69,24 @@ acceptance("Compara Jogos header logo - mobile", function (needs) {
       .exists("the sidebar trigger survives the docked-title state");
   });
 });
+
+acceptance("Compara Jogos header logo - mobile footer", function (needs) {
+  needs.pretender(stubNonChannelAuthors);
+  needs.mobileView();
+  needs.settings({ ...LOGO_SETTINGS, mobile_footer_navigation: true });
+
+  test("scrolling up restores the normal header", async function (assert) {
+    await showTopicInfo(this);
+
+    assert.dom(".extra-info-wrapper").exists("topic info starts docked");
+
+    this.container.lookup("service:scroll-direction").lastScrollDirection =
+      SCROLLED_UP;
+    await settled();
+
+    assert
+      .dom(".extra-info-wrapper")
+      .doesNotExist("the docked title yields after an upward scroll");
+    assert.dom("#site-logo").hasClass("logo-big", "the full logo returns");
+  });
+});
