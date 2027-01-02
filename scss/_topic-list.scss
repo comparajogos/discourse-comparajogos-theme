@@ -63,6 +63,9 @@
 
   // Documentation retains native columns, so its rows must keep table layout.
   .topic-list:where(.--cj-feed) {
+    /* The rows are blocks, but an auto table still grows to fit a one-line
+     * address and scrolls the whole page sideways. */
+    table-layout: fixed;
     background: transparent;
     border: 0;
 
